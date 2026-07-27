@@ -13,8 +13,10 @@ Sharek/
 └── docs/       ← this repository
 ```
 
-The GitHub remote for this repository has not been configured yet. Until it is,
-use the sibling `../docs` checkout locally and do not recreate shared documents
+Canonical GitHub repository:
+<https://github.com/ITI-Sharek/Documentation>
+
+Clone it as the sibling `../docs` checkout and do not recreate shared documents
 inside a code repository.
 
 ## Read first

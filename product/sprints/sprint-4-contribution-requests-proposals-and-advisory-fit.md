@@ -299,3 +299,42 @@ Steps 6–7 move together if the complete safe slice is not ready.
 | US-4.8 | Owner accepts, declines, or requests revision | High |
 | US-4.9 | Upload and share versioned Materials safely | Stretch |
 | US-4.10 | Generate owner-reviewed drafts from an Analysis Set | Final stretch |
+
+## Sprint 4 closeout — 2026-08-09
+
+**Status: CLOSED for the core Sprint 4 workflow and TASK-4-10 safe Materials
+foundation.** The core release evidence is recorded in the backend release-gate
+documentation, and the final Materials runtime verification completed against a
+real NestJS process, PostgreSQL/pgvector, Redis, and the enabled scan worker.
+
+The Materials run verified quarantined upload, clean scan release, public
+Project visibility and download, immutable replacement, restricted Project
+grants, live revocation against an existing download token, Assignment
+visibility, infected-file rejection, and deletion/purge with retained
+non-content audit history. Its sanitized evidence and reproducible runner are
+[`sprint4-materials-runtime-demo-2026-08-09.md`](../../../server/docs/release-gates/sprint4-materials-runtime-demo-2026-08-09.md)
+and [`run-sprint4-materials-runtime-demo.mjs`](../../../server/scripts/run-sprint4-materials-runtime-demo.mjs).
+
+US-4.10 / TASK-4-11 is explicitly **deferred**. Document extraction,
+embeddings, retrieval, and AI Draft Suggestions are not implemented in this
+closeout and remain one intact follow-up under the existing explicit-consent,
+entitlement, provenance, and purpose-isolation rules. Upload remains storage
+consent only; no Sprint 4 closeout claim treats it as AI authorization.
+
+### Post-close TASK-4-11 safe contract slice — 2026-08-09
+
+Work on the deferred slice is now authorized and a bounded v1 has been added
+across the NestJS and FastAPI repositories. The slice implements owner-only,
+version-fixed Analysis Sets; explicit Run start; ready Project Material scope
+checks; bounded Markdown/DOCX/text-PDF extraction; strict draft-only output;
+provenance validation; and transactional private Draft Suggestion persistence.
+The AI path is never reached from upload, and no Project or Contribution Request
+is mutated automatically.
+
+This does not reopen the Sprint 4 core closeout; it records the authorized
+post-close completion of TASK-4-11. The final slice adds configurable
+entitlement and limits, queue-backed Runs with stale recovery, request-scoped
+retrieval and PostgreSQL/pgvector chunk persistence, explicit rejection and
+adoption commands, source cleanup, and an owner-facing selection/review panel.
+The sanitized end-to-end evidence is
+[`sprint4-material-analysis-runtime-demo-2026-08-09.md`](../../../server/docs/release-gates/sprint4-material-analysis-runtime-demo-2026-08-09.md).

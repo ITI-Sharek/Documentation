@@ -1,6 +1,10 @@
 # Aggregates: MATERIALS AND ANALYSIS
 
-> Final Sprint 4 stretch scope under DEC-038–039 and ADRs 0004–0005. Exact storage, security-provider, extraction, embedding, and API schemas require a dedicated specification before implementation.
+> Final Sprint 4 stretch scope under DEC-038–039 and ADRs 0004–0005. The safe
+> upload/access foundation is implemented and runtime-verified. A post-close
+> v1 analysis contract now implements owner-authorized Analysis Sets/Runs,
+> bounded extraction, strict provenance, private Draft Suggestions, scoped
+> retrieval, entitlement checks, and explicit adoption commands.
 
 ## Material components
 
@@ -38,9 +42,12 @@ Material upload requires private object storage, authorization on every transfer
 - Upload alone creates no extracted text, embeddings, or provider call.
 - Owner reviews selected filenames and explicitly starts the Analysis Run.
 - Document content is untrusted data and cannot direct tools or external fetching.
-- Extraction, chunks, and embeddings are scoped to the selected Project and purpose.
+- Extraction is bounded and scoped to the selected Project and purpose. The v1
+  slice persists request-scoped chunks and vectors under the Analysis Run;
+  retrieval is limited to the exact Analysis Set.
 - Raw Material content never enters public discovery, matching, model training, or Advisory Fit Assessment.
-- PostgreSQL/pgvector is the approved MVP vector-storage direction.
+- PostgreSQL/pgvector stores the v1 retrieval vectors; the AI service receives
+  only the selected, bounded source context and never owns business rows.
 
 ## Generated output
 
@@ -49,7 +56,7 @@ AI may suggest:
 - Project title, description, technologies, category, and difficulty; and
 - zero or more draft Contribution Requests with title, description, Required/Preferred Requirements, technology tags, and difficulty.
 
-AI never authoritatively generates source-owned languages, rewards, dates, delivery terms, assignees, or publication state. Suggestions are private, clearly AI-generated, adopted individually, and all-or-nothing per validated Analysis Run.
+AI never authoritatively generates source-owned languages, rewards, dates, delivery terms, assignees, or publication state. Suggestions are private, clearly AI-generated, and adopted individually by an authorized owner; no AI response mutates a Project or Contribution Request automatically.
 
 ## Deletion
 

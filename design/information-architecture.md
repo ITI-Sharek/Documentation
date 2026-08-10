@@ -151,9 +151,17 @@ The contributor's critical path from registration to "fully active." Steps are s
 - **Goal**: catch up on everything that changed
 - **Primary action**: open the referenced entity (deep link via `metadata`)
 - **Secondary**: mark read / mark all read
-- **Required info**: typed notifications (`application_status, skill_review, delivery_update, match_found, task_recommendation, plan_limit, system` **[Confirmed]**), grouped by day, unread badge count (lifted to global state per ARCHITECTURE.md)
-- **States**: empty, unread-present, all-read
+- **Required info**: semantic localized categories from `architecture/domain-model/NOTIFICATION.md`, day groups, priority treatment, authorized deep links, and server-owned unread count
+- **States**: loading, empty, unread-present, all-read, reconnecting/degraded, target-unavailable, browser-permission unsupported/denied
 - **Pattern**: popover (top 5 + "view all") from the shell header **and** this full page
+
+### `/messages` — Assignment Conversations
+- **Role**: authenticated Project owners and contributors who share an Assignment
+- **Primary action**: resume the selected Assignment Conversation or start a call from it
+- **Required info**: Assignment and Contribution Request context, other participant, conversation availability, unread state, ordered message history, secure Chat Attachments, and call controls
+- **Authorization**: one conversation belongs to one Assignment and is visible only to that Assignment's Project owner and assigned contributor
+- **Lifecycle**: writable while Assignment collaboration is active; read-only history after completion or cancellation
+- **Pattern**: compact global drawer from the authenticated shell header plus this full workspace for history, search, and calls; no messaging surface on public or unauthenticated routes
 - **Priority**: MVP
 
 ### `/settings` — Settings (tabbed)
@@ -214,7 +222,7 @@ The owner's main working surface.
 - **States**: draft, published-no-applications, applications-pending-review, assigned-awaiting-delivery, delivery-under-review, completed, cancelled
 - **Priority**: MVP
 
-### `/notifications`, `/settings` — shared with contributor (owner notification types: applications, deliveries, matches; subscription tab shows owner plans)
+### `/notifications`, `/messages`, `/settings` — shared member surfaces (owners receive Application, Assignment, Delivery, Proposal, moderation/security, conversation, and call activity as applicable; subscription tab shows owner plans)
 
 ---
 
@@ -270,7 +278,7 @@ Scope decision: MVP admin covers exactly the confirmed FRs — skill review, rep
 |---|---|---|
 | Saved projects | No entity, no FR | [Future] |
 | Community pages | No backing features | [Future] |
-| Project chat / discussion / kanban / roadmaps (in `docs/ARCHITECTURE.md` module list) | Not in PRD or ERD — architecture doc anticipates them; PRD is source of truth for MVP. **Documented conflict**, see open-questions.md OQ-C1 | [Future] |
+| Project-wide or pre-Assignment chat, public discussion, kanban, and roadmaps (in `docs/ARCHITECTURE.md` module list) | Sprint 9 approves only the private one-to-one Assignment Conversation. Broader collaboration remains outside MVP; see CR-01 and DEC-041. | [Future] |
 | Owner public profile page | Useful trust surface but no FR; owner identity appears on project pages | [Future — recommended] |
 | Role switching contributor↔owner | Single-enum role in ERD | [Future — see OQ-P1] |
 | Standalone guidance library | Guidance is per-application in MVP | [Future] |

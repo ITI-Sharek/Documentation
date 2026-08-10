@@ -25,8 +25,9 @@ inside a code repository.
 2. [Decision log](./product/governance/decision-log.md) — approved product policy.
 3. [Accepted ADRs](./adr/) — hard-to-reverse architecture decisions.
 4. [Product direction](./product/product-direction.md).
-5. [Current Sprint 4](./product/sprints/sprint-4-contribution-requests-proposals-and-advisory-fit.md).
-6. [State model](./architecture/state-model.md) and
+5. [Current implementation baseline — Sprint 4](./product/sprints/sprint-4-contribution-requests-proposals-and-advisory-fit.md).
+6. [Approved next phase — Sprint 9 realtime communication and notifications](./product/sprints/sprint-9-realtime-communication-and-notifications.md), with its [contract outline](./architecture/contracts/realtime-communication-contract.md).
+7. [State model](./architecture/state-model.md) and
    [domain model](./architecture/domain-model/_ERD-Overview.md).
 
 ## Structure

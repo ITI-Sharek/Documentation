@@ -2,7 +2,7 @@
 
 > **Contributor policy correction (DEC-030–DEC-039, through 2026-07-27):** AI fit is owner-requested and advisory; every otherwise-valid Application enters owner review immediately; contributor quotas/Gold restrictions and GitHub-only evidence assumptions are superseded. GitHub OAuth links identity only; evidence authorization requires explicit repository selection. Use `contributor-experience-brief.md`, state-model v3, and the Sprint 4 specification for implementation.
 
-> The 38 journey items requested are grouped into 11 journey maps — many items are stages of one continuous experience and designing them separately would fracture the flow. Every requested item is covered and cross-referenced.
+> The original 38 journey items are grouped into 11 journey maps; Sprint 9 adds one shared Assignment Communication journey. Many items are stages of one continuous experience and designing them separately would fracture the flow. Every requested item is covered and cross-referenced.
 > State labels reference `state-model.md`. Screens reference `screen-inventory.md`.
 
 ---
@@ -107,6 +107,23 @@
 - **Failure**: wrong PR URL (inline validation); deadline passed before delivery (state shows it; owner may still review or cancel); repeated revision loops (each round preserves feedback history).
 - **Trust**: rating criteria transparent; reputation formula explained on profile ("computed only from approved deliveries and owner ratings").
 - **Notifications**: `delivery_update` on submit (to owner) and each outcome (to contributor).
+
+## ACJ-1 · Assignment Conversation → Optional Call
+*Shared by the accepted contributor and Project owner after Assignment creation.*
+
+- **Entry**: Message button in the authenticated shell, `/messages`, Assignment deep link, grouped Conversation Activity Notification, or incoming-call surface.
+- **Preconditions**: current user is the Assignment's owner or assigned contributor; an Assignment Conversation exists atomically with the Assignment.
+- **Steps & decisions**:
+  1. Open the conversation and recover durable history/unread state through HTTP; realtime accelerates new activity.
+  2. Send plain-text Messages, one-level replies, small reactions, and up to five accepted 25 MB Chat Attachments. Attachments remain unavailable while scanning.
+  3. Edit or retract a sent Message only before 15 minutes and before the other participant sends any later Message. Once that later Message exists, prior Messages cannot be edited or retracted.
+  4. Optionally start an on-demand one-to-one call. The recipient may answer, decline, or miss it; media devices start off and require explicit activation.
+  5. During an answered call, either participant may minimize it across same-origin authenticated navigation, control media, explicitly share a desktop screen, or end it.
+  6. When the Assignment completes/cancels, the conversation becomes read-only. It remains available for 12 months, warns 30 days before purge, and supports requester-private export.
+- **Success**: both participants coordinate inside the Assignment boundary without making communication a selection, reputation, matching, or AI input.
+- **Failures/recovery**: realtime disconnect falls back to durable commands and HTTP reconciliation; scanning remains fail-closed; unsupported media permissions offer audio/listen-only fallback; provider/free-cap failure disables new calls while chat and Notifications continue.
+- **Safety**: targeted reports preserve only the selected item, applicable revisions, and at most 10 surrounding Messages in each direction. Suspension revokes communication immediately without exposing private moderation details.
+- **Notifications**: one grouped `conversation_activity` entry per unread burst; `assignment_call` for ringing/missed-call lifecycle; browser delivery is optional, content-free, and best-effort.
 
 ---
 
@@ -229,6 +246,6 @@
 
 - **Every wait state names the next actor** (AI / admin / owner / you) — Principle 4.
 - **Every failure state has exactly one primary recovery action.**
-- **Notification types map 1:1 to ERD enum** (`application_status, skill_review, delivery_update, match_found, task_recommendation, plan_limit, system`) [Confirmed] — no journey invents a new type without flagging it.
+- **Notification types map to the semantic catalog** in `architecture/domain-model/NOTIFICATION.md` [Confirmed]. New workflows extend that catalog and its versioned templates; they never invent a separate delivery stack.
 - **Quota touchpoints** (apply, create request) always show remaining usage before the act — Principle 7.
 - **Bilingual**: journey copy exists in ar + en; RTL mirrors steppers and pipelines (see navigation-model.md).

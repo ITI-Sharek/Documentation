@@ -1,6 +1,6 @@
 # Share-k — Implementation Impact Analysis (approved MVP decisions)
 
-> **Partially superseded through DEC-039 (2026-07-27).** Do not implement this document's Application validation states, contributor quotas, eligible-only owner queue, or old backend-blocker list. The current Sprint 4 contract is direct owner review plus optional Advisory Fit; Contribution Proposal and safe Materials require new specifications. This file remains useful only for unaffected earlier decisions until it is regenerated.
+> **Partially superseded through DEC-075 (2026-08-08).** Do not implement this document's Application validation states, contributor quotas, eligible-only owner queue, or old backend-blocker list. The current Sprint 4 contract is direct owner review plus optional Advisory Fit; Sprint 9 now also approves a narrowly scoped Assignment communication and durable realtime Notification phase. This file remains useful only for unaffected earlier decisions plus the explicit Sprint 9 addendum below until it is regenerated.
 
 > Companion to `product/governance/decision-log.md`. For each decision cluster: affected entities, modules, migrations, API changes, frontend impact, authorization, background jobs, notifications, test scenarios, post-MVP notes. Backend module names follow the locked MVP list (DEC-017): `auth, users, github, skills, admin-review, projects, contribution-requests, applications, deliveries, reviews, reputation, subscriptions, matching, notifications, reports-disputes, ai-integration`.
 > **Repo boundaries**: backend work happens in `sharek-backend` (backend agents); this repo owns the frontend tasks (FE-*) and documentation. No production frontend code was changed in this pass — FE tasks below are the queue, to be implemented per the Spec Kit workflow.
@@ -59,7 +59,7 @@ username · single-role-with-future-compat · public read · persisted REVIEW_NE
 - **Frontend (FE-5)**: Invite action on Matches tab (WF-06); contributor invitations surface (dashboard/notifications); decline action.
 - **AuthZ**: Silver/Gold owners only; invite only contributors present in that request's match results.
 - **Tests**: plan gating; uniqueness per (request, contributor); expiry on request close; invited contributor still passes through validation + quota; no reputation effects.
-- **Post-MVP**: chat/negotiation explicitly excluded.
+- **Scope amendment (DEC-041–075)**: broad pre-assignment negotiation remains excluded. One private Assignment Conversation is now the approved Sprint 9 collaboration channel after an Assignment exists; see the Sprint 9 document and communication contract.
 
 ## 6. Forgot password (DEC-012)
 
@@ -104,6 +104,17 @@ username · single-role-with-future-compat · public read · persisted REVIEW_NE
 
 Decision log (both batches), source-of-truth (Figma placeholder per DEC-027), conflict register (CR-01…07 all resolved), master-brief superseded, ERD delta + banners (incl. slug §10a, subscription source §10b), port/prefix docs aligned (frontend 3001, backend 4000, unprefixed routes), post-MVP module label in docs/ARCHITECTURE.md. Recommended follow-up **DOC-CHECK-1**: add a CI docs check greping for `localhost:3000`-as-backend / `4000/api` patterns to prevent port/base-path drift (safe next action #10).
 
+## 12. Realtime communication and Notifications (DEC-041…075)
+
+- **Entities**: Assignment Conversation, Message/revision/reaction/participant positions, Chat Attachment/scan state, Assignment Call/event, semantic Notification/preferences/Browser Push Subscription, Communication Report evidence, and participant export.
+- **Modules**: extend `notifications`, `applications`/Assignment creation, `reports-disputes`, and storage/scanning; add repository-local communication and realtime seams without restoring broad project chat, discussion, kanban, or PM workspace scope.
+- **Infrastructure**: PostgreSQL authoritative; one authenticated Socket.IO `/realtime`; Redis TTL coordination/fan-out only; free LiveKit behind `CallProvider`; standards-based free Web Push.
+- **API and events**: `architecture/contracts/realtime-communication-contract.md` is the approved shared outline. Exact schemas, migrations, DTOs, indexes, provider SDK calls, outbox/publication mechanics, and scanner transfer flow require code-repository specifications.
+- **Frontend**: global authenticated Message drawer, `/messages`, durable Notification Center/preferences, device-preview/in-call/minimized-call experience, feature detection, and safe degraded states.
+- **Jobs**: notification retention cleanup, conversation 30-day warning/12-month purge, export expiry, attachment scanning retries, call timeout/reconnect cleanup, and invalid push-subscription cleanup.
+- **Tests**: every Slice 1–5 authorization, reconnect, idempotency, ordering, safety, provider failure, cost-cap, accessibility, localization, and performance gate in Sprint 9 and TASK-9-01–10.
+- **Boundary**: implementation is not authorized by this shared-doc pass alone; client/server repository-local specifications must reference the docs commit and preserve feature-flag slice order.
+
 ---
 
 ## Frontend task queue (this repo, in dependency order)
@@ -124,6 +135,10 @@ Decision log (both batches), source-of-truth (Figma placeholder per DEC-027), co
 | FE-11 | Social auth (Google/GitHub) — start/redirect/callback + demo mode | ✅ Built + integrated (2026-07-12); blocked on OAuth callback redirect config (handoff ask #1) |
 | FE-12 | Register email-OTP verification step | ✅ Built + contract verified against live backend (2026-07-12); backend SMTP-failure bug reported (ask #2) |
 | FE-13 | Profile completion workflow (bio editor · generate skills · connect GitHub) + progress meter | ✅ Built (2026-07-12); bio + skills against mocks — needs `PATCH /contributors/profiles/me` (ask #3) and `POST /skill-profiles/me/generate` (ask #4); GitHub connect uses real endpoints |
+| FE-14 | Durable realtime Notification client, Notification Center, and preferences | TASK-9-02 contracts |
+| FE-15 | Assignment Conversation drawer and `/messages` experience, including attachments | TASK-9-04/06 contracts |
+| FE-16 | Assignment Call preview, ringing, active/minimized, and fallback experience | TASK-9-07 contracts |
+| FE-17 | Standards-based Web Push client/service worker and closed-tab deep-link recovery | TASK-9-09 delivery contract |
 
 Each FE task goes through the Spec Kit flow (constitution gates) before implementation. **Currently unblocked (DEC-028): FE-DOC-1 ✅done, FE-1, FE-6.** FE-3 is blocked until `001-contributor-profile-redirect` is committed/merged/handed over; the remaining tasks additionally wait on their backend dependencies.
 

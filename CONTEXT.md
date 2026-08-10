@@ -160,6 +160,30 @@ _Avoid_: Appeal, decision reversal
 The active relationship created when an owner accepts an Application, immutably linking its contributor, Contribution Request, Application, and Owner Decision. Creation does not mean the Contribution has been completed.
 _Avoid_: Application, invitation
 
+**Assignment Conversation**:
+The single persistent private communication record belonging to one Assignment and shared only by its Project owner and assigned contributor. It is writable while collaboration on the Assignment is active and retained as read-only history after the Assignment is completed or cancelled.
+_Avoid_: Project chat, applicant chat, direct-message thread
+
+**Chat Attachment**:
+An immutable file sent with a Message in an Assignment Conversation and available only to that conversation's participants after required security scanning succeeds. It remains part of the retained conversation history and never automatically becomes a Project Material, Request Material, contributor evidence, or AI input.
+_Avoid_: Project Material, Request Material, evidence upload
+
+**Assignment Call**:
+An on-demand private audio or video session between the two participants of one writable Assignment Conversation. It may include screen sharing, but is not a scheduled meeting, group room, or recorded artifact.
+_Avoid_: Project meeting, public room, recorded call
+
+**Notification**:
+A durable recipient-specific alert about a product event, with read state that follows the user across sessions and devices. Realtime delivery may announce a Notification immediately but never replaces or becomes the authoritative record.
+_Avoid_: Socket event, Chat Message, transient toast
+
+**Conversation Activity Notification**:
+A grouped Notification representing one continuous burst of unread Messages in an Assignment Conversation. It summarizes the current unread count and latest safe preview without creating one Notification Center entry per Message.
+_Avoid_: Message copy, one notification per message
+
+**Communication Report**:
+A participant's report targeting a specific Message, Chat Attachment, or Assignment Call event with bounded surrounding context for restricted moderation. Filing it does not by itself remove content, end the Assignment, establish misconduct, or affect reputation.
+_Avoid_: Conversation access grant, automatic misconduct finding, Assignment cancellation
+
 **Target Completion Date**:
 The non-binding completion estimate published on a Contribution Request.
 _Avoid_: Deadline, delivery due date

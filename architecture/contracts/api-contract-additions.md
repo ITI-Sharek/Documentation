@@ -139,7 +139,9 @@ GET /applications/:id/assessment      (owner)
                     NOT_STARTED_NO_ASSESSABLE_EVIDENCE | CANCELLED_NOT_NEEDED | UNAVAILABLE",
   "fitBand": "STRONG | PARTIAL | LIMITED | UNKNOWN | UNAVAILABLE | null",
   "findings": [],
-  "presentedAt": "…" | null
+  "presentedAt": "…" | null,
+  "attempts": 0,
+  "retryAvailable": false
 }
 ```
 Scheduled behavior: day-3 owner nudge; day-5 `overdue: true`; day-7 → `EXPIRED` + contributor notification. Assessment state never changes Application state or creates an admin eligibility queue. Exact Assessment Request/Attempt DTOs, retry policy, snapshots, and audience serializers require the Sprint 4 specification.

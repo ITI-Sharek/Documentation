@@ -25,7 +25,7 @@
 | OQ-T4 analysis progress | DEC-015 — `GET /ingestions/:id` polling contract, 13 stages, 4-state fallback |
 | OQ-T5 fit-hint contract | DEC-010 — backend authoritative; response shape locked |
 | OQ-T6 / C2 username | DEC-016 — platform-owned `users.username` canonical |
-| C1 architecture modules | DEC-017 — post-MVP; MVP module list locked |
+| C1 architecture modules | DEC-017 still excludes broad project chat/discussion/kanban/roadmaps; DEC-041–075 narrowly approve Assignment Conversations, calls, and the shared realtime Notification channel for Sprint 9 |
 | C3 profile visibility | DEC-007 |
 | C4 master-brief | DEC-018 — superseded notice added |
 | C5 port drift | DEC-019 — backend 4000 standard; residual CR-05 below |

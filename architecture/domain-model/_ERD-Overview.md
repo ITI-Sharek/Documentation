@@ -1,8 +1,8 @@
 # Share-k — Entity Relationship Overview
 
-> Updated 2026-07-27 for DEC-036–039. This is a conceptual product model, not an implementation schema. The binding order is the product decision log, root `CONTEXT.md`, accepted ADRs, `_MVP-DECISION-DELTA.md`, then feature specifications. Prisma tables and migrations require a later approved spec.
+> Updated 2026-08-08 through DEC-075. This is a conceptual product model, not an implementation schema. The binding order is the product decision log, root `CONTEXT.md`, accepted ADRs, `_MVP-DECISION-DELTA.md`, then feature specifications. Prisma tables and migrations require a later approved spec.
 
-## Sprint 4 core relationships
+## Core relationships through Sprint 9
 
 ```mermaid
 erDiagram
@@ -39,6 +39,11 @@ erDiagram
     ANALYSIS_SET }o--o{ MATERIAL_VERSION : selects
     ANALYSIS_SET ||--o{ ANALYSIS_RUN : authorizes
     ANALYSIS_RUN ||--o{ AI_DRAFT_SUGGESTION : produces
+
+    ASSIGNMENT ||--|| ASSIGNMENT_CONVERSATION : owns
+    ASSIGNMENT_CONVERSATION ||--o{ MESSAGE : contains
+    MESSAGE ||--o{ CHAT_ATTACHMENT : includes
+    ASSIGNMENT_CONVERSATION ||--o{ ASSIGNMENT_CALL : hosts
 ```
 
 ## Core entity meanings
@@ -50,6 +55,10 @@ erDiagram
 | APPLICATION | Contributor submission that enters owner review immediately |
 | OWNER_DECISION | Explicit human acceptance or decline |
 | ASSIGNMENT | Active relationship created by accepting an Application |
+| ASSIGNMENT_CONVERSATION | Persistent private communication record for one Assignment |
+| MESSAGE | Ordered participant-authored communication in an Assignment Conversation |
+| CHAT_ATTACHMENT | Immutable scanned Message file, isolated from Materials and AI evidence |
+| ASSIGNMENT_CALL | On-demand one-to-one audio/video session for an active Assignment Conversation |
 | ASSESSMENT_REQUEST | Owner's explicit request for optional Advisory Fit Assessment |
 | ASSESSMENT_ATTEMPT | Immutable bounded provider effort |
 | ADVISORY_FIT_ASSESSMENT | Valid evidence-backed findings and NestJS-derived Fit Band; never a decision |
@@ -107,6 +116,7 @@ Identity/authentication, GitHub source authorization, skill profiles, delivery/r
 | Advisory Fit | [ADVISORY_FIT_ASSESSMENT.md](./ADVISORY_FIT_ASSESSMENT.md) |
 | Contribution Proposal | [CONTRIBUTION_PROPOSAL.md](./CONTRIBUTION_PROPOSAL.md) |
 | Materials and Analysis | [MATERIALS_AND_ANALYSIS.md](./MATERIALS_AND_ANALYSIS.md) |
+| Assignment Communication | [COMMUNICATION.md](./COMMUNICATION.md) |
 | Delivery | [DELIVERY.md](./DELIVERY.md) |
 | Delivery Review | [DELIVERY_REVIEW.md](./DELIVERY_REVIEW.md) |
 | Subscription | [SUBSCRIPTION.md](./SUBSCRIPTION.md) |

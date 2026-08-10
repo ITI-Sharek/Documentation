@@ -43,7 +43,7 @@ Sidebar footer: plan chip ("Bronze · 1/2 applications today") → `/settings/su
 
 ### Top bar
 - Left: page title / contextual breadcrumb
-- Right: notification bell (unread count; popover: latest 5 + "View all" → `/notifications`) · avatar menu
+- Right: messages button (unread count; opens the global Assignment Conversation drawer; "View all" → `/messages`) · notification bell (unread count; popover: latest 5 + "View all" → `/notifications`) · avatar menu
 
 ### Avatar (account) menu
 View public profile (`/profile/$username`) · Settings · Language (ar/en) · Log out
@@ -55,7 +55,7 @@ View public profile (`/profile/$username`) · Settings · Language (ar/en) · Lo
 
 ### Mobile
 - Bottom tab bar (5): Dashboard · Explore · Tasks · Applications · Profile (opens account sheet containing skills/settings/notifications).
-- Notifications: bell stays in the top bar.
+- Messages and notifications stay available from the top bar.
 - Filters (explore/tasks): bottom sheets.
 
 ### Primary creation action
@@ -89,6 +89,8 @@ No floating global "+": creation is contextual to where the object lives. A glob
 ### Mobile
 Bottom tabs: Dashboard · Projects · Notifications · Settings. Review actions happen inside project/request pages; the dashboard surfaces "needs review" cards first on mobile.
 
+Assignment Conversations remain available from the authenticated top bar on owner routes and from the full `/messages` workspace; they are not mixed into the review queue.
+
 ---
 
 ## 4. Administrators
@@ -103,7 +105,7 @@ Bottom tabs: Dashboard · Projects · Notifications · Settings. Review actions 
 5. **Users** (`/admin/users`)
 
 ### Top bar
-Queue-jump search (user email / username / entity id) [UX-Required — queue work is lookup-heavy] · admin identity chip ("Admin · Sara") · log out.
+Queue-jump search (user email / username / entity id) [UX-Required — queue work is lookup-heavy] · notification bell with server-owned unread count · admin identity chip ("Admin · Sara") · log out.
 
 ### Contextual navigation
 - **Skill review workspace**: previous/next-in-queue controls in the header (work the queue without returning to the list; keyboard: J/K) [UX-Required].
@@ -122,6 +124,8 @@ Not supported in MVP (single-enum role — [Confirmed]). If an admin also has a 
 
 | Concern | Rule |
 |---|---|
+| **Message access** | The messages button appears throughout authenticated member routes and opens a compact Assignment Conversation drawer. `/messages` provides the full conversation history, search, and call controls. Public and unauthenticated routes expose no private messaging surface. |
+| **Active call navigation** | An already-active Assignment Call survives same-origin route changes for the authenticated participant, including signed-in views of public content, and may minimize to a persistent compact call bar. This does not expose the Message drawer on public routes. |
 | **Notification access** | Bell in top bar for all authenticated roles; popover + full page. Badge counts from the lifted unread-count global state (ARCHITECTURE.md). |
 | **Search access** | `/explore` and `/tasks` own their search. Admin gets queue-jump search. No global omnisearch in MVP [Future]. |
 | **Language toggle** | Public: in navbar. Authenticated: avatar menu + `/settings`. Switching applies instantly (mirrors layout) and persists to `preferred_language` [Confirmed field]. |

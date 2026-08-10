@@ -11,7 +11,7 @@ Trust and safety reports filed by users against other users, projects, contribut
 | `reporter_id` | UUID | FK → USER.id, NOT NULL | User who filed the report |
 | `reported_user_id` | UUID | FK → USER.id, NULLABLE | Reported user (if applicable) |
 | `reported_content_id` | UUID | NULLABLE | ID of reported entity (polymorphic) |
-| `reported_content_type` | ENUM | NULLABLE | `user`, `project`, `contribution_request`, `application`, `delivery`, `skill_profile` |
+| `reported_content_type` | ENUM | NULLABLE | `user`, `project`, `contribution_request`, `application`, `delivery`, `skill_profile`, `message`, `chat_attachment`, `assignment_call_event` |
 | `reason` | ENUM | NOT NULL | `fraud`, `misuse`, `reputation_manipulation`, `inaccurate_ai`, `harassment`, `other` |
 | `description` | TEXT | NOT NULL | Detailed description |
 | `status` | ENUM | NOT NULL, DEFAULT `open` | `open`, `investigating`, `resolved`, `dismissed` |
@@ -32,7 +32,9 @@ Trust and safety reports filed by users against other users, projects, contribut
 ## Business Rules
 
 1. Reports can target any content type via polymorphic reference.
-2. Admins investigate and resolve — disputed claims never silently qualify contributors.
-3. Resolved reports are archived, not deleted.
+2. Communication Reports preserve only the targeted communication item, applicable revision history, and the approved bounded context window; they do not grant moderators general conversation browsing access.
+3. Filing a Communication Report is not an automatic misconduct finding and does not itself change content, Assignment, or reputation state.
+4. Admins investigate and resolve — disputed claims never silently qualify contributors.
+5. Resolved reports are archived, not deleted.
 
 ## PRD: FR-023–FR-026, NFR-002

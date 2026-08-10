@@ -164,10 +164,57 @@ SENT → VIEWED → (contributor applies via normal flow — no state link)
 
 ---
 
-## 8. Cross-cutting rules (carried from v1, still binding)
+## 8. Assignment communication (DEC-041–075)
+
+### Assignment Conversation
+
+```text
+ACTIVE_WRITABLE ─ Assignment completes/cancels → TERMINAL_READ_ONLY
+TERMINAL_READ_ONLY ─ 11 months elapsed → EXPIRING_SOON
+EXPIRING_SOON ─ 30 days elapsed → EXPIRED_PURGED
+```
+
+`EXPIRING_SOON` is a presentation/cleanup phase inside the 12-month terminal retention period, not a reopening of write access. Active conversations do not expire because of age. Report-preserved evidence follows its separate moderation retention policy.
+
+### Chat Attachment scan
+
+```text
+QUARANTINED_SCANNING ─ clean → CLEAN_AVAILABLE
+        ├─ malware → BLOCKED_TOMBSTONE
+        └─ three unavailable attempts → SCAN_UNAVAILABLE
+```
+
+No pending, blocked, or unavailable attachment is downloadable. Replacement always creates a new Message/attachment; scan failure never reopens Message editing.
+
+### Assignment Call
+
+```text
+RINGING ─ answer → ANSWERED ─ hang up / timeout / auth loss → ENDED
+   ├─ no answer after 30s → MISSED
+   ├─ explicit refusal → DECLINED
+   ├─ participant already in a call → FAILED_BUSY
+   └─ provider/capacity failure → FAILED_PROVIDER
+
+ANSWERED ─ unexpected disconnect → RECONNECTING ─ rejoin within 30s → ANSWERED
+                                      └─ timeout → ENDED
+```
+
+Call states store lifecycle metadata only. They never store media, screen content, E2EE keys, or transcripts.
+
+### Notification read/presentation lifecycle
+
+```text
+UNREAD ↔ READ ─ retention expiry → PRESENTATION_PURGED
+```
+
+Realtime delivery, browser delivery, toast display, and priority do not alter this durable lifecycle. Only an intentional deep-link open or explicit read command marks read.
+
+---
+
+## 9. Cross-cutting rules (carried from v1, still binding)
 
 1. One shared `StatusChip` grammar: neutral (draft/info) · blue (in progress/waiting) · amber (needs *your* action) · green (positive terminal) · red (negative terminal) · violet (AI processing). Icon + text always; never color-only.
 2. Waiting states name the next actor (AI / admin / owner / you), but AI processing is never shown as an Application gate.
 3. Negative terminal states carry the reason and one recovery action; `DECLINED_BY_OWNER`, `NOT_SELECTED`, `EXPIRED`, `REQUEST_CANCELLED`, and Proposal `DECLINED` explicitly state their limited scope and lack of reputation/eligibility harm.
-4. Notification types remain the confirmed enum (`application_status, skill_review, delivery_update, match_found, task_recommendation, plan_limit, system`); invitations ride `match_found`.
+4. Notification records use the semantic categories approved in `architecture/domain-model/NOTIFICATION.md`; invitations continue to use `match_found`, while Assignment communication uses `conversation_activity` and `assignment_call`.
 5. Arabic labels follow `arabic-glossary.md`; UI renders one language at a time (DEC-008).

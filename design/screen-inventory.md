@@ -136,14 +136,23 @@
 
 ### 3.8 Notifications (`/notifications` + popover)
 - All roles · cross-journey · Catch up → open referenced entity
-- Content: typed rows (icon per ERD type), day groups, mark-read; popover: latest 5 + view-all
-- States: empty, unread, all-read
+- Content: semantic localized rows, priority treatment, day groups, mark read/unread/all-read, retention/category/browser preferences; popover: latest 5 + view-all
+- States: loading, empty, unread, all-read, reconnecting/degraded, target-unavailable, browser unsupported/permission denied
 - **MVP**
 
-### 3.9 Settings (`/settings`, tabs: Account / Language / GitHub / Subscription)
+### 3.9 Assignment Conversations (`/messages` + global drawer)
+- Owners and assigned contributors · active Assignment collaboration · Coordinate work → **send Message** or **start call**
+- Content: authorized conversation list, Assignment context, ordered Messages, one-level replies, reactions, secure attachment states, search, receipts, typing/presence, mute/call controls, retention warning, export, and targeted report actions
+- States: loading, no Assignments, unread, active, reconnecting/degraded, read-only terminal history, participant unavailable, retention-warning, expired/unavailable
+- Call overlay states: device preview, ringing, joining, active/minimized, reconnecting, declined, missed, busy/unavailable, permission failure, provider/free-capacity unavailable, 50/58-minute warning, ended
+- Mobile: drawer becomes a full-height sheet; `/messages` uses list-to-detail navigation. Calls remain usable when capability checks pass; screen share is desktop only. RTL mirrors layout while technical filenames remain LTR.
+- **MVP — Sprint 9**
+
+### 3.10 Settings (`/settings`, tabs: Account / Language / GitHub / Subscription / Notifications)
 - All roles · maintenance · manage account
 - Subscription tab: current plan card, owner Request usage where applicable, entitlement list, upgrade CTA
-- States per tab: idle/saving/saved/error; GitHub connected/disconnected/syncing; subscription active/expired
+- Notification controls: custom 30/90/180/365-day retention (90 default), optional categories, browser delivery per device/category, optional quiet hours/timezone; required in-app workflow/security categories remain enabled
+- States per tab: idle/saving/saved/error; GitHub connected/disconnected/syncing; subscription active/expired; browser permission unsupported/prompt/allowed/denied
 - **MVP** (DEC-026: entitlements + usage shown fully; no checkout — upgrade disabled with "Plan purchasing is not available during the MVP preview.")
 
 ---
@@ -248,4 +257,5 @@
 
 - **MVP**: everything above unless marked otherwise — all are required by confirmed journeys.
 - **Secondary**: standalone How-It-Works / For-Contributors / For-Owners pages; owner activity tab; guidance library.
-- **Future**: saved projects, community, owner public profiles, role switching, admin AI-history & analytics, global omnisearch, chat/kanban/discussion/roadmaps (architecture-doc modules without PRD backing — OQ-C1).
+- **Approved new phase**: Assignment-scoped chat and calls through a global authenticated drawer and `/messages`; detailed states are locked by DEC-041–075 and the Sprint 9 contract.
+- **Future**: saved projects, community, owner public profiles, role switching, admin AI-history & analytics, global omnisearch, kanban/discussion/roadmaps (architecture-doc modules without PRD backing — OQ-C1).

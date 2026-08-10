@@ -1,7 +1,7 @@
 # Share-k — Full Project Backlog
 ## Team Role Summary
 
-| Member | Role Label | General Responsibilities across all 8 sprints |
+| Member | Role Label | General Responsibilities across the planned sprints |
 |---|---|---|
 | M1 | M1 — UI/UX & Testing | Designs all screens and flows, defines accessibility and bilingual UX expectations, writes and runs unit, integration, and E2E tests across the platform. |
 | M2 | M2 — AI Engineer | Selects models and APIs, implements approved AI workflows, owns LLM, retrieval/pgvector, skill profiling, Advisory Fit, matching, material-assisted drafting, and AI inter-service contracts. |
@@ -601,6 +601,8 @@
 
 - **Dependencies:** TASK-4-07, TASK-4-09
 - **Sprint Goal Contribution:** Establishes the mandatory safety boundary for the final stretch feature.
+- **Closeout (2026-08-09):** Completed and runtime-verified. The sanitized
+  evidence is recorded in `server/docs/release-gates/sprint4-materials-runtime-demo-2026-08-09.md`.
 
 #### TASK-4-11 — Generate Owner-Reviewed Drafts from Materials
 - **Type:** Final Stretch Story
@@ -621,6 +623,15 @@
 
 - **Dependencies:** TASK-4-02, TASK-4-03, TASK-4-04, TASK-4-05, TASK-4-06, TASK-4-07, TASK-4-08, TASK-4-09, TASK-4-10
 - **Sprint Goal Contribution:** Adds optional paid drafting assistance without weakening the core sprint or exposing uploaded content.
+- **Closeout (2026-08-09):** Implemented and runtime-verified after the Sprint
+  4 core closeout. The final slice adds configurable entitlement and limits,
+  queue-backed Run processing with stale recovery, request-scoped retrieval
+  plus PostgreSQL/pgvector chunk persistence, private provenance-carrying
+  Suggestions, explicit rejection/adoption commands through the owning Project
+  and Contribution Request services, owner UI selection/review, and source
+  cleanup. Evidence: `server/docs/release-gates/sprint4-material-analysis-
+  runtime-demo-2026-08-09.md` and
+  `server/scripts/run-sprint4-material-analysis-runtime-demo.mjs`.
 
 ---
 
@@ -1148,13 +1159,163 @@
 
 ---
 
+## SPRINT 9 — Realtime Communication and Notifications
+**Goal:** Deliver durable realtime Notifications, private Assignment Chat with safe attachments, and free one-to-one Assignment Calls through five independently releasable slices.
+**Duration:** Five gated delivery slices; do not compress into one release event.
+**Scope note:** This phase adds no AI workflow. M2 is not assigned artificial AI work; AI content moderation, transcription, summarization, and call intelligence are explicitly excluded.
+
+### Scrum Tasks
+
+#### TASK-9-01 — Specify Communication UX and Acceptance Matrix
+- **Type:** Task
+- **Priority:** High
+- **Assigned To:** M1 — UI/UX & Testing
+- **Story Points:** 8
+- **Task breakdown:**
+  1. Design the authenticated Message drawer, `/messages`, Notification Center, and Notification settings for desktop/mobile and Arabic/English.
+  2. Design attachment scanning/blocked/unavailable states and terminal read-only/retention-warning states.
+  3. Design call preview, ringing, active/minimized, reconnect, permission, busy, quota, and ended states with media off by default.
+  4. Define keyboard, focus, screen-reader, reduced-motion, responsive, and RTL acceptance coverage for every slice.
+  5. Acceptance: screens expose every state in `design/screen-inventory.md` without implying public chat, guaranteed push, recording, chat E2EE, or paid calling.
+- **Dependencies:** Sprint 9 product contract
+- **Sprint Goal Contribution:** Locks the usable and testable experience before feature code spreads across the app shell.
+
+#### TASK-9-02 — Build Durable Notification and Realtime Foundation
+- **Type:** Story
+- **Priority:** Critical
+- **Assigned To:** M4 — Backend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Migrate Notifications to semantic type, template version, safe parameters, authorized deep link, priority, and server-owned read state.
+  2. Add Arabic/English backend catalogs, cursor recovery APIs, unread count, retention/preferences/quiet-hours commands, and cleanup jobs.
+  3. Add the authenticated Socket.IO `/realtime` namespace and persistence-first publication path for every existing user-facing workflow.
+  4. Enforce current authorization, event IDs, aggregate versions, idempotency, and non-leaking error responses.
+  5. Acceptance: socket outage or duplicate delivery loses no committed Notification; login/reconnect reconciles from PostgreSQL.
+- **Dependencies:** TASK-9-01
+- **Sprint Goal Contribution:** Completes release Slice 1 and creates the only user-facing realtime delivery path.
+
+#### TASK-9-03 — Integrate Realtime Notifications Across the Web App
+- **Type:** Story
+- **Priority:** Critical
+- **Assigned To:** M3 — Frontend & Integration
+- **Story Points:** 8
+- **Task breakdown:**
+  1. Establish one authenticated `/realtime` client connection shared by member routes.
+  2. Implement deduplicated badge/toast updates, cursor recovery, cross-tab read state, and degraded/reconnecting presentation.
+  3. Build the localized Notification Center/popover and settings for read state, categories, retention, and quiet hours.
+  4. Use event codes and semantic DTOs rather than parsing rendered copy.
+  5. Acceptance: all current workflow notifications update without reload and remain correct after disconnect, reconnect, language change, and unauthorized deep links.
+- **Dependencies:** TASK-9-02
+- **Sprint Goal Contribution:** Makes the persistence-first foundation visible throughout the authenticated website.
+
+#### TASK-9-04 — Implement Assignment Conversation and Message Backend
+- **Type:** Story
+- **Priority:** Critical
+- **Assigned To:** M5 — Backend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Create exactly one Assignment Conversation atomically/idempotently when an Application acceptance creates an Assignment.
+  2. Implement authorized list/history/search and Message send, reply, edit, retract, reaction, read/delivery position, mute, presence, and typing contracts.
+  3. Enforce the 4,000-character and rate limits plus the rule that any later Message from the other participant locks all earlier sender Messages from edit/retract.
+  4. Make terminal Assignment Conversations read-only and emit one grouped Conversation Activity Notification per unread burst.
+  5. Acceptance: concurrent creation/send/read tests prove ordering, deduplication, cross-device receipts, and zero cross-conversation access.
+- **Dependencies:** TASK-9-02
+- **Sprint Goal Contribution:** Completes the durable backend half of release Slice 2.
+
+#### TASK-9-05 — Build Assignment Chat Web Experience
+- **Type:** Story
+- **Priority:** Critical
+- **Assigned To:** M3 — Frontend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Build the global authenticated Message drawer and full `/messages` workspace.
+  2. Implement send, one-level reply, limited reactions, edit/retract eligibility, search, receipts, transient typing/presence, unread grouping, and per-conversation mute/call controls.
+  3. Present terminal conversations as read-only history and never expose the drawer on public or unauthenticated routes.
+  4. Reconcile optimistic UI from authoritative HTTP responses and realtime aggregate versions.
+  5. Acceptance: desktop/mobile, multi-tab, reconnect, Arabic RTL, and English LTR flows pass without showing an edit action after the other participant's later Message.
+- **Dependencies:** TASK-9-01, TASK-9-03, TASK-9-04
+- **Sprint Goal Contribution:** Completes release Slice 2 for owners and assigned contributors.
+
+#### TASK-9-06 — Add Safe Chat Attachments, Reports, Retention, and Export
+- **Type:** Story
+- **Priority:** High
+- **Assigned To:** M4 — Backend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Add conversation-scoped upload intents for at most five 25 MB JPEG/PNG/WebP/GIF/PDF/TXT/MD/DOCX files per Message.
+  2. Reuse private quarantine and scanning with content validation, three bounded retries, clean release, malware tombstone, and fail-closed download.
+  3. Add targeted Communication Reports with revisions and at most 10 preceding/following Messages; restrict evidence to assigned moderators.
+  4. Add 12-month terminal retention, 30-day warning, purge jobs, and requester-only 24-hour HTML/JSON/attachment export ZIPs.
+  5. Acceptance: attachments never become Materials, evidence, or AI input; unsupported, mismatched, pending, blocked, failed, expired, and suspended-user paths are tested.
+- **Dependencies:** TASK-9-04, existing quarantine/scanner abstraction
+- **Sprint Goal Contribution:** Completes release Slice 3 with deliberately lightweight MVP safety.
+
+#### TASK-9-07 — Integrate Free E2EE Assignment Calls
+- **Type:** Story
+- **Priority:** High
+- **Assigned To:** M5 — Backend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Implement the `CallProvider` boundary and LiveKit Cloud Build integration with no paid plan, recording, egress, transcript, or stored media.
+  2. Authorize short-lived participant credentials and fresh per-call E2EE key distribution from current Assignment state.
+  3. Implement atomic one-call-per-user locking, 30-second ring/reconnect windows, lifecycle history, missed-call Notifications, and suspension revocation.
+  4. Enforce 50/58-minute warnings, 60-minute termination, admin aggregate capacity health, 80% warning, and fail-closed behavior at the free cap.
+  5. Verify signed LiveKit webhook signature/replay handling and local open-source LiveKit compatibility.
+  6. Acceptance: chat/Notifications remain available during provider outage or free-cap exhaustion and no provider event can bypass Share-k authorization.
+- **Dependencies:** TASK-9-02, TASK-9-04
+- **Sprint Goal Contribution:** Completes the server/provider half of release Slice 4 without creating an MVP cost obligation.
+
+#### TASK-9-08 — Build Assignment Call Web Experience
+- **Type:** Story
+- **Priority:** High
+- **Assigned To:** M3 — Frontend & Integration
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Build device preview with camera/microphone off, device selection, audio-only/listen-only fallback, and explicit screen-share activation.
+  2. Implement ringing, answer/decline, active controls, privacy-safe busy/unavailable states, reconnection, duration warnings, and end states.
+  3. Keep one media session alive across same-origin authenticated navigation and expose a persistent minimized call bar without duplicating call history.
+  4. Feature-detect media/screen-share support and provide actionable permission/browser fallback.
+  5. Acceptance: capable current Chrome, Edge, Firefox, and Safari matrix passes; screen sharing is desktop only and mobile degrades honestly.
+- **Dependencies:** TASK-9-01, TASK-9-05, TASK-9-07
+- **Sprint Goal Contribution:** Completes release Slice 4 as a private, usable two-person call experience.
+
+#### TASK-9-09 — Add Free Web Push and Realtime Coordination Hardening
+- **Type:** Story
+- **Priority:** High
+- **Assigned To:** M6 — DevOps & QA Automation
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Add standards-based Web Push/service-worker delivery with per-device revocation and no paid push provider.
+  2. Configure Socket.IO Redis fan-out and TTL-only presence, typing, rate-limit, and call-lock coordination; keep PostgreSQL authoritative.
+  3. Add operational health for degraded Redis/socket/provider/scanner states and LiveKit free-cap warnings without logging Message/file content or E2EE keys.
+  4. Load-test 500 Share-k sockets, reconnect recovery, Message limits, and 20 simultaneous two-person calls in the test environment.
+  5. Acceptance: p95 and zero-loss/zero-leakage gates in DEC-073 pass; Redis outage degrades immediacy and recovery succeeds through HTTP/PostgreSQL.
+- **Dependencies:** TASK-9-02, TASK-9-03, TASK-9-07, TASK-9-08
+- **Sprint Goal Contribution:** Completes the infrastructure portion of release Slice 5.
+
+#### TASK-9-10 — Run Cross-Device Security, Accessibility, and Release Sign-Off
+- **Type:** Task
+- **Priority:** Critical
+- **Assigned To:** M1 — UI/UX & Testing
+- **Story Points:** 13
+- **Task breakdown:**
+  1. Execute authorization tests for HTTP, sockets, attachment URLs, exports, push deep links, and LiveKit credentials across role/state/suspension changes.
+  2. Execute multi-tab, reconnect-gap, duplicate/out-of-order event, closed-tab push, quiet-hours, retention, scanner/provider outage, and free-cap scenarios.
+  3. Verify WCAG 2.2 AA, keyboard/focus, screen readers, reduced motion, responsive desktop/mobile, Arabic RTL, and English LTR.
+  4. Verify every feature flag can disable its slice safely and later slices do not release before earlier contract gates pass.
+  5. Acceptance: zero cross-conversation leakage, zero committed-event loss, approved performance gates, and a documented release sign-off per slice.
+- **Dependencies:** TASK-9-01–TASK-9-09
+- **Sprint Goal Contribution:** Completes release Slice 5 and proves the MVP communication boundary rather than only demonstrating happy paths.
+
+---
+
 ## Appendix: Member Role Reference
 
 | Member | Role | Sprint-by-sprint primary focus summary |
 |---|---|---|
-| M1 | M1 — UI/UX & Testing | S1: UX flows and design system baseline; S2: onboarding/admin/project publishing design plus tests; S3: skill profile/discovery design plus tests; S4: direct Application, optional Advisory Fit, and Proposal flow design plus E2E tests; S5: delivery/reputation design plus tests; S6: premium/matching design plus tests; S7: accessibility polish and E2E suite; S8: demo UX script and regression testing. |
-| M2 | M2 — AI Engineer | S1: AI and retrieval contracts; S2: evidence indexing; S3: Skill Profiling Agent; S4: optional Advisory Fit and final-stretch material-assisted drafting; S5: approved contributor guidance scope; S6: Contributor Matching Agent; S7: privacy-safe AI observability and quality tracing; S8: AI quality validation and demo data readiness. |
-| M3 | M3 — Frontend & Integration | S1: TanStack Start app shell; S2: onboarding and project publishing UI; S3: skill profile, admin review, and discovery UI; S4: contribution request, task feed, and owner application review UI; S5: delivery review and reputation UI; S6: premium and matching UI; S7: integration support for polished flows; S8: support final UI fixes found during regression. |
-| M4 | M4 — Backend & Integration | S1: database and auth foundations; S2: project metadata publication APIs; S3: skill profile persistence; S4: contribution request APIs; S5: delivery and review APIs; S6: subscription enforcement plus dispute/report APIs; S7: backend hardening; S8: production data and admin readiness. |
-| M5 | M5 — Backend & Integration | S1: GitHub API ingestion service; S2: admin skill review backend; S3: discovery APIs; S4: direct Application, optional assessment, Proposal, and stretch Material orchestration; S5: reputation APIs; S6: premium benefit APIs; S7: GitHub Actions CI/CD; S8: AWS deployment. |
-| M6 | M6 — DevOps & QA Automation | S1: Docker/local development baseline; S2: API contract checks; S3: available for automation support; S4: available for validation support; S5: available for test infrastructure support; S6: available for premium test automation support; S7: automated test infrastructure and Sentry monitoring; S8: CloudWatch, Langfuse, production smoke tests, and release sign-off. |
+| M1 | M1 — UI/UX & Testing | S1: UX flows and design system baseline; S2: onboarding/admin/project publishing design plus tests; S3: skill profile/discovery design plus tests; S4: direct Application, optional Advisory Fit, and Proposal flow design plus E2E tests; S5: delivery/reputation design plus tests; S6: premium/matching design plus tests; S7: accessibility polish and E2E suite; S8: demo UX script and regression testing; S9: communication UX matrix and slice release sign-off. |
+| M2 | M2 — AI Engineer | S1: AI and retrieval contracts; S2: evidence indexing; S3: Skill Profiling Agent; S4: optional Advisory Fit and final-stretch material-assisted drafting; S5: approved contributor guidance scope; S6: Contributor Matching Agent; S7: privacy-safe AI observability and quality tracing; S8: AI quality validation and demo data readiness; S9: no assigned AI work because communication intelligence/content moderation is excluded. |
+| M3 | M3 — Frontend & Integration | S1: TanStack Start app shell; S2: onboarding and project publishing UI; S3: skill profile, admin review, and discovery UI; S4: contribution request, task feed, and owner application review UI; S5: delivery review and reputation UI; S6: premium and matching UI; S7: integration support for polished flows; S8: support final UI fixes found during regression; S9: realtime Notification, chat, and call web experiences. |
+| M4 | M4 — Backend & Integration | S1: database and auth foundations; S2: project metadata publication APIs; S3: skill profile persistence; S4: contribution request APIs; S5: delivery and review APIs; S6: subscription enforcement plus dispute/report APIs; S7: backend hardening; S8: production data and admin readiness; S9: durable Notifications/realtime plus attachment safety, reporting, retention, and export. |
+| M5 | M5 — Backend & Integration | S1: GitHub API ingestion service; S2: admin skill review backend; S3: discovery APIs; S4: direct Application, optional assessment, Proposal, and stretch Material orchestration; S5: reputation APIs; S6: premium benefit APIs; S7: GitHub Actions CI/CD; S8: AWS deployment; S9: Assignment Conversation/Message backend and free LiveKit call integration. |
+| M6 | M6 — DevOps & QA Automation | S1: Docker/local development baseline; S2: API contract checks; S3: available for automation support; S4: available for validation support; S5: available for test infrastructure support; S6: available for premium test automation support; S7: automated test infrastructure and Sentry monitoring; S8: CloudWatch, Langfuse, production smoke tests, and release sign-off; S9: Web Push, Redis realtime coordination, observability, load and failure testing. |

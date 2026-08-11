@@ -1,6 +1,6 @@
 # Sprint 5 — Delivery Review, Reputation, and Skill Gap Guidance
 
-> **Policy correction (DEC-030, DEC-031, and DEC-036; 2026-07-27):** any AI-ineligible Application state, automatic rejection-triggered guidance, or Gold-only contributor guidance below is superseded. Applications go directly to owner review, Advisory Fit is optional and decision-neutral, and Sprint 5 must not recreate an AI eligibility gate. Delivery and reputation stories remain active.
+> **Policy correction (DEC-030, DEC-031, DEC-036, and DEC-076; 2026-08-11):** any AI-ineligible Application state, automatic rejection-triggered guidance, or Gold-only contributor guidance below is superseded. Applications go directly to owner review, Advisory Fit is optional and decision-neutral, and Sprint 5 must not recreate an AI eligibility gate. TASK-5-05 is re-scoped to explicit, source-scoped contributor guidance independent of Application outcomes. Delivery and reputation stories remain active.
 
 **Sprint Goal:** Complete contribution delivery review and reputation updates; any contributor guidance must be specified independently of Application eligibility or subscription tier.
 **Duration:** Week 5
@@ -266,7 +266,40 @@
 
 ---
 
-## Feature 4: Skill Gap Guidance (Gold Tier)
+## Feature 4: Explicit Skill Gap Guidance
+
+### User Story 5.6 — Request Educational Skill-Gap Guidance
+
+> **As a** contributor,
+> **I want to** explicitly request source-backed guidance for a published
+> Contribution Request,
+> **So that** I can practice missing or below-target capabilities without an
+> AI decision about my Application.
+
+**Acceptance Criteria:**
+
+- An active contributor can request guidance for a currently published
+  Contribution Request.
+- The backend sends fixed Requirement Snapshots and approved skill snapshots;
+  no Application rejection, Advisory Fit result, or subscription tier triggers
+  the request.
+- Guidance identifies missing or below-target skills, recommended
+  technologies, learning resources, practice projects, and optional
+  source-backed improvement steps.
+- “Missing” means not evidenced in the supplied snapshot and is never shown as
+  incapability or ineligibility.
+- Every completed result includes safe source attribution when evidence exists;
+  unsupported resources and unsupported durations are omitted.
+- JSON and final-result SSE transport are supported. The complete structured
+  result is validated before emission.
+- Provider limits, empty source scope, timeouts, and malformed output have
+  explicit safe outcomes and never mutate Application or contributor state.
+
+**Priority:** High
+**Related Tasks:** TASK-5-05
+**Architecture:** ADR 0014
+
+### Historical superseded Feature 4: Gold-tier rejection guidance
 
 ### Retired Story 5.6 — AI Skill Gap Guidance After Rejection
 
@@ -417,5 +450,5 @@
 | US-5.3 | Rate and Leave Feedback | Project Owner | High | TASK-5-02, TASK-5-03 |
 | US-5.4 | Build Reputation from Contributions | System / Contributor | High | TASK-5-04 |
 | US-5.5 | View Public Reputation Profile | All Users | Medium | TASK-5-06 |
-| US-5.6 | Retired: Gold rejection-triggered guidance | — | Removed | — |
+| US-5.6 | Explicit source-scoped skill-gap guidance | Contributor | High | TASK-5-05 |
 | US-5.7 | Track Contribution Lifecycle | All Users | High | TASK-5-02 |

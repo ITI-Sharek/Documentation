@@ -16,5 +16,6 @@ Structured layout descriptions for the 12 representative screens. Focus: hierarc
 | 10 | `10-project-publishing-flow.md` | Project publishing flow |
 | 11 | `11-admin-skill-review.md` | Admin skill review |
 | 12 | `12-ineligible-application-guidance.md` | Ineligible application + skill-gap guidance |
+| 13 | `13-premium-plan-and-matching.md` | Premium plan and matching surfaces |
 
 Conventions: ASCII frames are desktop (~1280). `[Button]` = action, `(( ))` = status chip, `▸` = expandable. Every file ends with Mobile and RTL notes. Labels [Confirmed]/[Existing]/[UX-Required]/[Proposed] follow the shared glossary in `../user-roles.md`.

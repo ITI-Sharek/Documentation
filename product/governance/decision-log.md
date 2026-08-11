@@ -152,6 +152,14 @@ Approved by: product owner (Karim), in-session, 2026-08-08. Source: completed `g
 | DEC-074 (Redis coordination boundary) | Socket.IO uses Redis for cross-instance room/event fan-out and Redis holds only TTL-bound presence, typing, rate limits, and short call locks. PostgreSQL remains authoritative for all user-visible communication/Notification state; Redis outage degrades immediacy and reconnect recovers from PostgreSQL. No Kafka/additional broker enters Sprint 9. | ADR 0013; Sprint 9 product document |
 | DEC-075 (browser/device scope) | Chat and Notification Center support desktop/mobile web; audio/video targets capable current Chrome, Edge, Firefox, and Safari; screen sharing is desktop-web-only; Web Push is progressive enhancement. All media/push behavior uses runtime feature detection and actionable fallback, with Arabic/English, responsive, and WCAG 2.2 AA matrix coverage. | Sprint 9 product document |
 
+## 2026-08-11 — Explicit source-scoped skill-gap guidance
+
+Approved by: product owner (Karim), in-session, 2026-08-11.
+
+| ID | Decision | Reflected in |
+|---|---|---|
+| DEC-076 (skill-gap guidance) | Share-k may provide educational skill-gap guidance only after an active contributor explicitly requests it for a currently published Contribution Request. The request is independent of Application outcomes, Advisory Fit, Owner Decisions, and subscription tier. NestJS authorizes the request and sends fixed Requirement and approved-skill snapshots plus bounded source IDs to authenticated FastAPI. FastAPI returns structured, source-attributed recommendations only; it never emits eligibility, rejection, score, rank, Application status, or business mutations. JSON and final-result SSE transport are supported, with no Application-linked persistence in this slice. | ADR 0014; `SKILL_GAP_GUIDANCE.md`; Sprint 5 TASK-5-05 |
+
 ### Supersessions and preserved boundaries
 
 - DEC-041 supersedes DEC-017 only for Assignment-scoped chat, calls, and the shared realtime foundation approved in this phase. Kanban, discussions, standalone roadmaps, and a general PM workspace remain deferred.

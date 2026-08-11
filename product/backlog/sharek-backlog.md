@@ -714,8 +714,12 @@
 - **Priority:** High
 - **Assigned To:** M2 — AI Engineer
 - **Story Points:** 8
+- **Current contract:** DEC-076 and ADR 0014 supersede the historical
+  Gold-only, AI-rejection-triggered wording below. Guidance is an explicit
+  contributor request for a currently published Contribution Request and is
+  independent of Application outcomes, Advisory Fit, and subscription tier.
 - **Task breakdown:**
-  1. Implement the Skill Gap Guidance Agent for Gold-tier contributors rejected by AI validation.
+  1. Implement the source-scoped Skill Gap Guidance Agent for explicit contributor requests.
   2. Acceptance: missing skills are identified.
   3. Acceptance: recommended technologies are included.
   4. Acceptance: suggested learning resources are included.
@@ -723,9 +727,11 @@
   6. Acceptance: estimated improvement path where available.
   7. Acceptance: streamed response support.
   8. Acceptance: source attribution when evidence exists.
+  9. Acceptance: no eligibility, rejection, score, rank, Application status, or tier decision is emitted.
+  10. Acceptance: fixed Requirement/approved-skill snapshots and bounded source IDs are enforced.
 
 - **Dependencies:** TASK-4-04, TASK-2-05
-- **Sprint Goal Contribution:** Adds actionable AI guidance for premium rejected contributors.
+- **Sprint Goal Contribution:** Adds actionable, evidence-backed learning guidance without recreating an AI Application gate.
 
 #### TASK-5-06 — Build Reputation Profile Frontend
 - **Type:** Story

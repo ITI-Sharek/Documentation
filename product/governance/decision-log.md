@@ -160,8 +160,19 @@ Approved by: product owner (Karim), in-session, 2026-08-11.
 |---|---|---|
 | DEC-076 (skill-gap guidance) | Share-k may provide educational skill-gap guidance only after an active contributor explicitly requests it for a currently published Contribution Request. The request is independent of Application outcomes, Advisory Fit, Owner Decisions, and subscription tier. NestJS authorizes the request and sends fixed Requirement and approved-skill snapshots plus bounded source IDs to authenticated FastAPI. FastAPI returns structured, source-attributed recommendations only; it never emits eligibility, rejection, score, rank, Application status, or business mutations. JSON and final-result SSE transport are supported, with no Application-linked persistence in this slice. | ADR 0014; `SKILL_GAP_GUIDANCE.md`; Sprint 5 TASK-5-05 |
 
+## 2026-08-13 — Paymob sandbox engineering boundary
+
+Approved by: product owner (Karim), in-session, 2026-08-13. Source:
+request to plan and test Paymob without declaring it part of the current release.
+
+| ID | Decision | Reflected in |
+|---|---|---|
+| DEC-077 (Paymob sandbox) | Share-k selects Paymob for an isolated sandbox payment-validation track using one-time hosted checkout and backend-verified callbacks. Engineering may build a disabled-by-default provider foundation without changing the current MVP or Sprint 9 release scope. Customer-visible checkout, payment persistence, or Subscription activation remains blocked until role eligibility, backend-owned prices/currency/duration, plan-change policy, Paymob test account setup, and release intent are explicitly decided. Recurring billing and contributor reward funding/escrow/payouts remain out of scope. This is a narrow testing exception to DEC-026, not approval for a live provider in MVP. | `plans/paymob-payment-handoff.md`; Subscription domain model |
+
 ### Supersessions and preserved boundaries
 
 - DEC-041 supersedes DEC-017 only for Assignment-scoped chat, calls, and the shared realtime foundation approved in this phase. Kanban, discussions, standalone roadmaps, and a general PM workspace remain deferred.
 - DEC-041 does not create the owner decision-work `/inbox` rejected by DEC-009; `/messages` contains Assignment Conversations, not review-queue work.
 - DEC-044 does not supersede DEC-015: ingestion progress continues to use its approved polling contract unless separately reconsidered.
+- DEC-077 preserves DEC-026's MVP release boundary while allowing an isolated,
+  feature-flagged Paymob sandbox foundation and verification track.

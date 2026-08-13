@@ -1,6 +1,6 @@
 # Entity: SUBSCRIPTION
 
-> **Current policy (DEC-026, DEC-031, and DEC-039):** adds `source` (`default | admin | demo | payment_provider`); MVP runs entitlements without payment processing. Contributor daily Application quotas and Gold-only contributor guidance are removed. Project Material Analysis is designed as a later paid feature but uses seeded/demo/admin entitlement assignment in Sprint 4.
+> **Current policy (DEC-026, DEC-031, DEC-039, and DEC-077):** adds `source` (`default | admin | demo | payment_provider`); MVP runs entitlements without payment processing. Paymob is approved only for an isolated, disabled-by-default sandbox engineering track until the commercial and release gates in `plans/paymob-payment-handoff.md` close. Contributor daily Application quotas and Gold-only contributor guidance are removed. Project Material Analysis is designed as a later paid feature but uses seeded/demo/admin entitlement assignment in Sprint 4.
 
 ## Description
 Tracks plan and entitlement history. Owner plans may control owner-side limits and matching benefits. Contributor Application submission is independent of plan. A user can have subscription history, but only one active subscription per role context at any time.
@@ -63,6 +63,9 @@ Contributor commercial tiers may later control non-core benefits such as notific
 4. **Limit Enforcement**: Plan limits are enforced via the `USAGE_TRACKER` entity, not directly by this entity. This entity provides the current plan context.
 5. **Benefit Gating**: Premium owner features and `PROJECT_MATERIAL_ANALYSIS` check an explicit plan benefit or entitlement before execution.
 6. **Core Workflow Independence**: Application submission and owner review never depend on a contributor subscription tier.
+7. **Payment Activation Boundary**: Only a verified, persisted provider callback
+   may trigger a future paid plan assignment. Checkout creation and browser
+   redirects never activate a Subscription.
 
 ## PRD Traceability
 
@@ -75,3 +78,4 @@ Contributor commercial tiers may later control non-core benefits such as notific
 | FR-075 | Gold owner: 30 orders/month, top-10 matching, auto-notify, no commission |
 | DEC-031 | Removes contributor Application limits and Gold-only guidance |
 | DEC-039 | Adds entitlement-gated Project Material Analysis without Sprint 4 checkout |
+| DEC-077 | Allows an isolated Paymob sandbox track without adding checkout to the current MVP release |

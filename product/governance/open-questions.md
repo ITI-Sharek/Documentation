@@ -44,4 +44,7 @@
 ## Still open
 
 - **Canonical Figma URL value** — the *entry* is resolved (DEC-027 placeholder); the actual URL + approved page/section still needs to be supplied by a human and recorded using the DEC-027 template.
-- **Post-MVP payment provider choice** — deliberately deferred behind the `PaymentProvider` interface (DEC-026).
+- **Paymob production release and commercial plan policy** — DEC-077 selects
+  Paymob for isolated sandbox testing only. Role eligibility, prices, currency,
+  duration, plan-change/refund policy, demo need, and live release remain open;
+  see `plans/paymob-payment-handoff.md`.

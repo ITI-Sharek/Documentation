@@ -1,6 +1,6 @@
 # Share-k — Information Architecture (Step 3)
 
-> **Contributor policy correction (DEC-030–DEC-039, through 2026-07-27):** AI fit is owner-requested and advisory; every otherwise-valid Application enters owner review immediately; contributor quotas/Gold restrictions are removed; Contribution Proposals and safe Material Analysis are new Sprint 4 surfaces. `/applications`, `/applications/:applicationId`, and `/skills` remain proposed IA until contract mapping is complete. Legacy Task/Application, owner-review, quota, and eligible-only passages below are superseded by state-model v3 and `screen-inventory.md` and must not be implemented.
+> **Contributor policy correction (DEC-078/079, 2026-08-14):** AI fit is owner-requested and advisory, while the plan-independent eligibility gate runs before Application creation and the Free/Gold daily quota runs only after it passes. Legacy Task/Application passages below that describe validation states, no quota, or Gold-only guidance are historical and must not be implemented. Current behavior is defined by `product/governance/decision-log.md`, `architecture/state-model.md`, and the backend API contract.
 
 > Labels: **[Confirmed]** PRD/ERD-locked · **[Existing]** implemented in code · **[UX-Required]** addition needed to complete a confirmed journey · **[Future]** post-MVP recommendation.
 > Route syntax follows TanStack Router file routes (constitution: routes are composition-only; business logic lives in `src/modules/*`).
@@ -53,10 +53,10 @@
 
 ### `/pricing` — Plans
 - **Role**: visitor + all authenticated roles
-- **Goal**: understand Bronze/Silver/Gold for their role
+- **Goal**: understand Free/Gold for their role
 - **Primary action**: choose plan (→ register or → subscription settings)
 - **Secondary**: toggle contributor/owner plan tables
-- **Required info**: exact limits — owner: 10/20/30 orders/mo, matching top-5/top-10, priority visibility, Gold commission-free; contributor: 2/3/4 apps/day, matched notifications, Gold recommendations + gap guidance + no commission **[Confirmed FR-073–FR-082]**
+- **Required info**: exact limits — owner: Free 5 / Gold 30 Requests per month; contributor: Free 1 / Gold 5 Applications per UTC day; Gold contributors receive up to 10 pull-only recommendations; eligibility and guidance are plan-independent
 - **States**: anonymous, authenticated (current plan highlighted)
 - **Connects to**: `/register`, `/settings/subscription`
 - **Priority**: MVP. **Payments decided (DEC-026)**: no checkout in MVP — plans are admin-assigned/seeded; the upgrade action is disabled with copy "Plan purchasing is not available during the MVP preview." Never render a functional-looking purchase CTA
@@ -114,17 +114,17 @@ The contributor's critical path from registration to "fully active." Steps are s
 
 ### `/tasks/$taskId` — Task details + application flow
 - **Goal**: evaluate requirements honestly, then apply
-- **Primary action**: **Apply** (with quota shown: "1 of 2 today remaining") → apply modal: optional cover message → submit → live AI-validation state
+- **Primary action**: **Apply** (with Free/Gold quota shown) → apply modal: optional cover message → eligibility check inside submission → submit or actionable skill-gap/quota refusal
 - **Secondary**: view project, view owner profile, report task
 - **Required info**: full description, required technologies vs. contributor's verified skills (side-by-side match preview **before** applying), difficulty, deadline, reward, max applicants, project context
-- **States**: open (applications open), already-applied (show application status inline), assigned/completed/cancelled (read-only with reason), quota-exhausted (apply disabled + reset time), profile-not-approved (apply disabled + explain gate **[Confirmed FR-014]**), post-submit: validating → eligible ("sent to owner") / ineligible (→ rejection-with-next-steps, Gold: gap guidance entry) / review_needed ("a human will take a look") **[Confirmed — AI_VALIDATION_RESULT.decision]**
+- **States**: open (applications open), already-applied (show application status inline), assigned/completed/cancelled (read-only with reason), eligibility-blocked (each required skill and current level), quota-exhausted (apply disabled + UTC reset time), profile-not-approved (apply disabled + explain the profile gate), post-submit: sent to owner after the eligibility gate; no AI Application state
 - **Connects to**: `/applications/$applicationId` (after submit), `/projects/$projectId`
 - **Priority**: MVP — the single most important interaction in the product.
 
 ### `/applications` — My applications & contributions
 - **Goal**: track everything applied to and in progress
 - **Primary action**: open an application
-- **Tabs**: **Active** (pending_validation, eligible, accepted + delivery in flight) · **Needs action** (revision_requested, accepted-without-delivery) · **History** (completed, rejected, ineligible, withdrawn)
+- **Tabs**: **Active** (pending_owner_review, accepted + delivery in flight) · **Needs action** (revision_requested, accepted-without-delivery) · **History** (completed, declined, not_selected, withdrawn, expired)
 - **Required info**: per row — task, project, status chip (see state-model.md for labels), last update, next actor ("waiting on owner")
 - **States**: loading, empty ("no applications yet" → tasks feed), populated
 - **Connects to**: `/applications/$applicationId`
@@ -132,9 +132,9 @@ The contributor's critical path from registration to "fully active." Steps are s
 
 ### `/applications/$applicationId` — Application detail (pipeline page)
 - **Goal**: see exactly where this application stands and act
-- **Primary action**: stage-dependent — submit PR link (accepted), resubmit (revision_requested), view guidance (ineligible + Gold), dispute (ineligible), withdraw (before acceptance **[Confirmed]**)
-- **Required info**: full pipeline visualization (applied → validated → owner review → delivery → review → completed), AI validation result (decision, confidence, justification, matched/missing skills **[Confirmed]**), owner feedback + rating once reviewed, delivery status, gap guidance panel (Gold, streamed **[Confirmed FR-085]**)
-- **States**: one per pipeline stage; failure states: ineligible (+/− guidance), owner-rejected, delivery-rejected, withdrawn
+- **Primary action**: stage-dependent — submit PR link (accepted), resubmit (revision_requested), view guidance (explicit request or recorded skill-gap block), report a decision where allowed, withdraw (before acceptance **[Confirmed]**)
+- **Required info**: full pipeline visualization (eligibility check → owner review → delivery → review → completed), advisory fit result (confidence, justification, matched/missing skills), owner feedback + rating once reviewed, delivery status, and plan-independent gap guidance when available
+- **States**: one per pipeline stage; pre-submission skill-gap block, owner-declined, delivery-rejected, withdrawn
 - **Connects to**: `/tasks/$taskId`, dispute flow (modal → creates DISPUTE), `/skills`
 - **Priority**: MVP
 
@@ -181,7 +181,7 @@ The contributor's critical path from registration to "fully active." Steps are s
 ### `/dashboard` — Owner dashboard
 - **Goal**: "what needs my review right now?"
 - **Primary action**: jump into review queues
-- **Required info** (action-ranked): pending eligible applications count + oldest-waiting, deliveries awaiting review (most time-sensitive — a contributor is blocked on you), per-project pipeline summary, monthly order usage meter **[Principle 7]**, AI match digests (Silver/Gold **[Confirmed]**)
+- **Required info** (action-ranked): pending Applications count + oldest-waiting, deliveries awaiting review (most time-sensitive — a contributor is blocked on you), per-project pipeline summary, monthly Request usage meter **[Principle 7]**, and the contributor-owned recommendation surface where applicable
 - **States**: no-projects (import CTA — mirrors onboarding), projects-no-requests, active, order-limit-reached
 - **Priority**: MVP
 
@@ -201,7 +201,7 @@ The contributor's critical path from registration to "fully active." Steps are s
 ### `/my-projects/$projectId` — Project management (tabbed)
 - **Tabs**:
   - **Overview** — metadata (edit), status control (publish / archive with consequence explanation), repo stats, re-sync from GitHub **[UX-Required — metadata drifts]**
-  - **Requests** — contribution requests list with per-request pipeline counts (applications / eligible / accepted / delivered); **Create request** CTA showing monthly quota ("14 of 20 this month") **[Confirmed FR-050]**
+  - **Requests** — contribution requests list with per-request pipeline counts (applications / accepted / delivered); **Create request** CTA showing the Free 5 / Gold 30 monthly quota **[Confirmed FR-050]**
   - **Activity** **[Future]** — cross-request timeline
 - **States**: draft (publish nudge), published, archived (read-only + unarchive **[Proposed — see state-model.md]**)
 - **Priority**: MVP
@@ -215,8 +215,8 @@ The contributor's critical path from registration to "fully active." Steps are s
 ### `/my-projects/$projectId/requests/$requestId` — Request management (tabbed)
 The owner's main working surface.
 - **Tabs**:
-  - **Applications** — eligible applications only **[Confirmed FR-005]**, with a transparency line: "12 applications received · 4 passed AI validation". Cards: contributor identity + reputation, matched/missing skills, AI justification + confidence, priority flag (Gold **[Confirmed]**), cover message. Actions: Accept / Reject (with optional reason **[UX-Required — feeds contributor experience]**). Accept consequences explained (task → assigned).
-  - **Matches** (Silver/Gold) — AI-suggested contributors (top 5/10 **[Confirmed FR-074–075]**) with justification; actions: view profile, **Invite [APPROVED — DEC-003: `task_invitations` entity; invitation never bypasses validation or quota; copy "Your verified skills appear to match…", never "You have been selected"]**. Gold: auto-notify top matches on publish. Bronze: locked-state preview with plan explanation.
+  - **Applications** — all Applications that passed the eligibility gate **[Confirmed DEC-078]**, with a transparency line that separates received Applications from the gate; cards: contributor identity + reputation, advisory fit, cover message. Actions: Accept / Reject (with optional reason **[UX-Required]**). Accept consequences explained (task → assigned).
+  - **Recommendations** — contributor-owned pull surface (`GET /contributors/me/recommended-tasks`), not an owner-side matching or invitation workflow. Gold contributors receive up to 10; Free contributors receive an empty list with an upgrade reason. No publish-time matching notification.
   - **Delivery** — submitted PR link, contributor notes, review actions: **Approve (rating 1–5 required + feedback)** / Request revision / Reject **[Confirmed — DELIVERY_REVIEW]**. Approval consequence: "marks the contribution complete and updates the contributor's reputation."
   - **Details** — edit request (until assigned), cancel (with confirmation; explains effect on applicants).
 - **States**: draft, published-no-applications, applications-pending-review, assigned-awaiting-delivery, delivery-under-review, completed, cancelled

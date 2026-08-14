@@ -1,6 +1,6 @@
 # ERD — MVP Decision Delta (binding)
 
-> Approved decisions through 2026-07-27 (decision log DEC-001…039, `product/governance/decision-log.md`). This file lists required model changes from approved decisions. **Until each entity file is rewritten, this delta supersedes conflicting content in this folder** (source-of-truth.md). Backend owns later Prisma specification and migration work; this document does not authorize implementation.
+> Approved decisions through 2026-08-14 (decision log DEC-001…079, `product/governance/decision-log.md`). This file lists required model changes from approved decisions. **Until each entity file is rewritten, this delta supersedes conflicting content in this folder** (source-of-truth.md). Backend owns later Prisma specification and migration work; this document does not authorize implementation.
 
 ## 1. USER — username + role model (DEC-001, DEC-016)
 
@@ -59,13 +59,18 @@ See `TASK_INVITATION.md`.
 
 See `PASSWORD_RESET_TOKEN.md`.
 
-## 7. USAGE_TRACKER — owner limits only (DEC-031, DEC-036 supersede DEC-006)
+## 7. USAGE_TRACKER — owner and contributor limits (DEC-031, DEC-036, DEC-079)
 
 ```text
 ~ action_type ENUM → order_created
-   (removes application_submitted and application_validation_started)
+   | application_submitted
 ```
-The current product has no contributor daily Application-attempt quota. Assessment Attempts and entitlement-gated material Analysis Runs require their own idempotent technical/cost accounting in their future specifications; neither may be represented as an Application state or contributor eligibility decision.
+Free contributors may create 1 successful Application per UTC day and Gold
+contributors may create 5. The quota is resolved from the entitlements service
+and enforced after the plan-independent eligibility gate; blocked eligibility
+evaluations do not consume it. Assessment Attempts and entitlement-gated
+Material Analysis Runs require their own idempotent technical/cost accounting
+in their future specifications and are not Application states.
 
 ## 8. INGESTION progress (DEC-015)
 

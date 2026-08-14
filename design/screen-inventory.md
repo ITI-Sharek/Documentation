@@ -1,6 +1,11 @@
 # Share-k — Screen Inventory (Step 6)
 
-> **Contributor readiness correction (DEC-030–DEC-039, through 2026-07-27):** contributor screen descriptions are design intent, not proof of backend readiness. AI fit is advisory and owner-requested; every otherwise-valid Application enters owner review immediately; contributor quotas and Gold restrictions are superseded. Use `contributor-implementation-readiness.md` and the Sprint 4 specification before implementing any contributor screen.
+> **Contributor readiness correction (DEC-078/079, 2026-08-14):** contributor
+> screen descriptions are design intent, not proof of backend readiness. AI fit
+> is advisory and owner-requested; the eligibility gate is deterministic and
+> precedes Application creation; Free/Gold daily quotas are enforced after the
+> gate. Older quota-free, AI-validation, and Bronze/Silver/Gold passages are
+> historical. Use the current decision log, state model, and backend contract.
 
 > Grouped by feature. Format per screen: role · journey (see `user-journeys.md`) · purpose → primary CTA · content & components · states · mobile/RTL notes · priority (**MVP** / Secondary / Future).
 > Shared component names anticipate `src/shared/components/*`; feature components live in their owning module (constitution).
@@ -35,7 +40,7 @@
 
 ### 1.4 Pricing (`/pricing`)
 - All · pre-registration + upgrades · Understand tiers → **choose plan**
-- Content: role toggle (contributor / owner), 3-tier comparison with exact limits (FR-073–082), FAQ (commission, limits reset)
+- Content: role toggle (contributor / owner), Free/Gold comparison with exact limits (Free owner 5 / Gold owner 30 monthly Requests; Free contributor 1 / Gold contributor 5 daily Applications), FAQ (commission, limits reset, eligibility gate)
 - States: anonymous; authenticated (current plan badge); upgrade disabled with DEC-026 copy: "Plan purchasing is not available during the MVP preview."
 - Mobile: tiers stack, current/recommended first. RTL: comparison table mirrors
 - **MVP**
@@ -192,10 +197,10 @@
 - States: quota-blocked (before entry), draft, publishing, published
 - **MVP**
 
-### 4.6 Request management (`.../requests/$requestId`, tabs Applications / Matches / Delivery / Details)
+### 4.6 Request management (`.../requests/$requestId`, tabs Applications / Recommendations / Delivery / Details)
 - Owner · OJ-3/4 · The owner's main working surface
 - **Applications tab**: every pending Application; cards show identity, reputation, Contribution Approach, Proposed Delivery Duration, optional “Request assessment,” and assessment findings/uncertainty when available → **Accept / Decline**
-- **Matches tab**: Silver/Gold match cards with reasoning; Bronze: locked preview. **Invite action [APPROVED — DEC-003]** sends `task_invitation` (SENT/VIEWED/DECLINED/EXPIRED); invitation never creates an Application, Assignment, or selection priority
+- **Recommendations tab**: contributor-owned pull surface is separate from this owner request page; Gold contributors receive up to 10 recommendations and Free contributors receive an empty list with an upgrade reason. No owner-side matches, invitations, or publish-time notifications
 - **Delivery tab**: PR link, contributor notes, requirements checklist → **Approve (rating 1–5 + feedback) / Request revision / Reject**; approval-consequence confirm
 - **Details tab**: edit (until assigned), cancel with impact explanation
 - States: per lifecycle — no-applications, reviewing, assigned-waiting, delivery-review, completed, cancelled

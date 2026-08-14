@@ -475,8 +475,8 @@
   1. Implement owner contribution request management screens and contributor task feed views.
   2. Acceptance: contributors can view task requirements before applying.
   3. Implement Application submission with Contribution Approach and Proposed Delivery Duration.
-  4. Acceptance: every otherwise-valid Application enters owner review immediately.
-  5. Acceptance: no AI call, application-attempt quota, or AI-pass state occurs on submission.
+  4. Acceptance: every otherwise-valid Application whose DEC-078 eligibility gate passes enters owner review immediately.
+  5. Acceptance: the gate is deterministic and runs inside submission; the DEC-079 daily quota is checked only after it passes, and no AI validation state is created.
   6. Acceptance: requests stay linked to published projects.
 
 - **Dependencies:** TASK-4-01, TASK-4-02
@@ -762,7 +762,7 @@
   4. Test rating and feedback capture.
   5. Test contribution completion rules.
   6. Test reputation metric updates.
-  7. Test Gold-only skill-gap guidance display.
+  7. Test plan-independent skill-gap guidance display.
   8. Acceptance: tests proving a contribution cannot count as completed until owner approval.
 
 - **Dependencies:** TASK-5-03, TASK-5-04, TASK-5-05, TASK-5-06
@@ -771,7 +771,8 @@
 ---
 
 ## SPRINT 6 — Premium Tiers and Contributor Matching
-**Goal:** Enforce owner-side premium limits and entitlements while enabling AI contributor matching and premium recommendations. Contributor Application submission remains open and has no plan-based daily quota.
+**Current policy (DEC-077/078/079, 2026-08-14):** Free/Gold replaces Bronze/Silver/Gold; owner Request limits are 5/30 per month, contributor Application limits are 1/5 per UTC day, and the eligibility gate is plan-independent and runs before the quota. The older owner-matching and quota-free task text below is historical until rewritten against the current backend contracts.
+**Goal:** Enforce current owner entitlements while serving pull-only contributor recommendations and keeping eligibility separate from monetization.
 **Duration:** Week 6
 
 ### Scrum Tasks
@@ -785,13 +786,13 @@
   1. Design plan status displays.
   2. Design owner order limit messaging.
   3. Design the future paid-state messaging for Project Material Analysis without adding checkout.
-  4. Design Silver/Gold matching surfaces.
+  4. Design the contributor-owned recommendation surface; owner-side matching is out of scope.
   5. Design Gold recommended tasks surface.
   6. Design priority visibility indicators.
   7. Acceptance: plan benefits to be understandable at order creation.
-  8. Acceptance: contributor Application submission never displays a plan quota or upgrade gate.
-  9. Acceptance: plan benefits are clear during matching.
-  10. Acceptance: plan benefits are clear in notifications.
+  8. Acceptance: contributor UI displays the Free/Gold quota separately from the plan-independent eligibility gate; neither is presented as a paid bypass.
+  9. Acceptance: plan benefits are clear in recommendations without exposing a score or owner-side match.
+  10. Acceptance: no publish-time matching notification is promised.
   11. Acceptance: plan benefits are clear in guidance moments.
 
 - **Dependencies:** TASK-5-01
@@ -803,13 +804,13 @@
 - **Assigned To:** M4 — Backend & Integration
 - **Story Points:** 8
 - **Task breakdown:**
-  1. Implement owner Bronze order limits.
-  2. Implement owner Silver order limits.
-  3. Implement owner Gold order limits.
+  1. Implement Free owner Request limits (5/month).
+  2. Implement Gold owner Request limits (30/month).
+  3. Resolve Free/Gold contributor Application allowances (1/5 per UTC day).
   4. Add the `PROJECT_MATERIAL_ANALYSIS` entitlement without payment processing.
   5. Support seeded/demo/admin assignment of that entitlement.
-  6. Keep contributor Application submission independent of subscription tier.
-  7. Acceptance: premium status changes affect future owner limits and benefits without corrupting existing contribution history.
+  6. Keep the eligibility gate independent of subscription tier while resolving the daily Application allowance from entitlements.
+  7. Acceptance: premium status changes affect future limits and benefits without corrupting existing contribution history.
 
 - **Dependencies:** TASK-4-02, TASK-4-05
 - **Sprint Goal Contribution:** Enforces the MVP premium tier business rules at the correct workflow points.
@@ -820,17 +821,17 @@
 - **Assigned To:** M2 — AI Engineer
 - **Story Points:** 8
 - **Task breakdown:**
-  1. Implement the Contributor Matching Agent for Silver.
-  2. Support Gold owner plans using approved skills.
+  1. Implement contributor-owned recommendations for Gold.
+  2. Keep Free contributors on the route with an empty list and upgrade reason.
   3. Use task requirements in matching.
   4. Use reputation signals in matching.
   5. Use retrieved evidence in matching.
-  6. Acceptance: top 5 matches for Silver owners.
-  7. Acceptance: top 10 matches for Gold owners.
+  6. Acceptance: the recommendation route returns at most 10 Gold recommendations.
+  7. Acceptance: owner-side matching and publish-time notifications are out of scope.
   8. Acceptance: clear confidence/justification output.
 
 - **Dependencies:** TASK-5-04, TASK-4-04, TASK-2-05
-- **Sprint Goal Contribution:** Adds plan-authorized AI matching benefits for project owners.
+- **Sprint Goal Contribution:** Adds plan-authorized contributor recommendations without introducing owner-side matching.
 
 #### TASK-6-04 — Implement Premium Benefit APIs
 - **Type:** Story
@@ -840,11 +841,11 @@
 - **Task breakdown:**
   1. Implement APIs for owner priority visibility.
   2. Implement priority order visibility.
-  3. Automatic notification eligibility for best-matching contributors.
-  4. Contributor skill-matched notifications.
+  3. Keep owner-side matching priority and automatic matching notifications out of the current release.
+  4. Keep contributor recommendations pull-only.
   5. Implement Gold AI-recommended tasks.
-  6. Implement commission benefit flags.
-  7. Acceptance: benefits to be exposed only to eligible plan tiers.
+  6. Keep commission unexposed until paid tasks exist.
+  7. Acceptance: benefits are exposed only through the current Free/Gold contracts.
 
 - **Dependencies:** TASK-6-02, TASK-6-03
 - **Sprint Goal Contribution:** Connects plan enforcement to premium product benefits across the MVP.
@@ -857,9 +858,9 @@
 - **Task breakdown:**
   1. Implement premium plan displays.
   2. Implement usage limit messaging.
-  3. Implement owner matching results view.
+  3. Implement owner Request usage and entitlement messaging; no matching results view.
   4. Implement contributor task recommendations view.
-  5. Implement Gold skill-gap guidance entry points.
+  5. Implement plan-independent skill-gap guidance entry points.
   6. Acceptance: UI behavior matches backend plan eligibility.
   7. Acceptance: UI behavior matches AI matching outputs.
 
@@ -889,8 +890,8 @@
 - **Task breakdown:**
   1. Write tests for owner monthly order limits.
   2. Run tests for owner monthly order limits.
-  3. Test that Application submission has no contributor plan quota.
-  4. Test Silver/Gold matching access.
+  3. Test Free/Gold daily Application limits and the eligibility-before-quota order.
+  4. Test Gold recommendations and Free upgrade-reason behavior.
   5. Test the seeded/admin `PROJECT_MATERIAL_ANALYSIS` entitlement.
   6. Test premium task recommendations.
   7. Test dispute/report behavior.

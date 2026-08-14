@@ -1,8 +1,11 @@
 # 05 · Contribution Request details (`/tasks/$taskId`)
 
-> Updated for DEC-036–039. Application submission has no AI gate or contributor-attempt quota. Exact route/API work remains contract-first.
+> Updated for DEC-078/079 (2026-08-14). Eligibility is a plan-independent,
+> deterministic gate before Application creation; the daily Application quota
+> is checked only after the gate passes. Exact route/API work remains
+> contract-first.
 
-**Job:** present explicit Requirements honestly, provide useful advisory context, and send an otherwise-valid Application directly to the Project owner.
+**Job:** present the frozen required-skill bar honestly, show advisory fit separately, explain any eligibility block, and send a gate-passing Application directly to the Project owner.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -53,7 +56,10 @@ Step 1 — Compose                       Step 2 — Sent
 └──────────────────────────────────┘
 ```
 
-No validation/loading outcome appears between these steps. The owner sees the Application immediately.
+No AI validation outcome appears between these steps. Eligibility is recomputed
+inside submission; a passing Application reaches the owner immediately, while a
+block names each required skill, required level, and contributor level and
+offers the recovery path.
 
 ## Apply-button states
 
@@ -63,7 +69,9 @@ No validation/loading outcome appears between these steps. The owner sees the Ap
 | Already applied | Replace with status + `[View Application]` |
 | Applications closed | Disabled with close-time explanation |
 | Request cancelled/assigned/completed | Hidden; lifecycle explanation shown |
-| Contributor not authorized | Disabled with the actual non-AI authorization reason |
+| Eligibility gap | Disabled with each blocking skill and level; no paid bypass |
+| Daily quota reached | Disabled with used, limit, and UTC reset time |
+| Contributor not authorized | Disabled with the actual authorization reason |
 
 ## Submission errors
 
@@ -71,8 +79,12 @@ No validation/loading outcome appears between these steps. The owner sees the Ap
 - `APPLICATIONS_CLOSED`
 - `REQUEST_TERMINAL`
 - `APPLICATION_NOT_AUTHORIZED`
+- `APPLICATION_BLOCKED_SKILL_GAP`
+- `APPLICATION_DAILY_LIMIT_REACHED`
 
-There is no `eligible`, `ineligible`, `review_needed`, `validation_failed`, daily-quota, or AI-pass screen.
+There is no `eligible`, `ineligible`, `review_needed`, `validation_failed`, or
+AI-pass Application state. The eligibility block and daily quota refusal are
+separate, actionable pre-submission states.
 
 ## Responsive and bidi behavior
 

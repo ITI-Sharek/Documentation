@@ -1,6 +1,6 @@
 # Share-k — API Contract Additions (approved MVP decisions)
 
-> **Contributor contract correction (DEC-030–DEC-035, 2026-07-20):** backend asks involving AI eligibility gates, contributor application quotas, Gold-only contributor guidance, or OAuth-as-repository-evidence authorization are superseded and must not be implemented. New contributor contracts must follow `contributor-experience-brief.md`; current frontend/backend readiness is tracked in `contributor-implementation-readiness.md`. Owner-side limits are unaffected unless separately revised.
+> **Historical contributor contract correction (DEC-030–DEC-035, 2026-07-20):** the former AI Application gate and contributor quota were superseded at that time, while AI fit remained advisory and OAuth remained identity-only. DEC-078 reinstates a deterministic, plan-independent eligibility gate, and DEC-079 reinstates the Free/Gold daily Application allowance; the current contracts are recorded in the decision log and in the eligibility/quota sections below. Gold-only guidance remains superseded. New contributor work must follow the current decision log, `architecture/state-model.md`, and `contributor-experience-brief.md`.
 
 > ## ⚡ Backend handoff — current asks (2026-07-12, post social-auth integration)
 > The frontend is now integrated with the implemented endpoints (register + email OTP, social auth start/callback, GitHub connect, contributor profiles). **These are the items the backend needs to do next, in priority order:**
@@ -120,7 +120,9 @@ POST /tasks/:taskId/applications      (protected, authorized contributor)
 → 201 { application }                 status = PENDING_OWNER_REVIEW immediately
 → 409 ALREADY_APPLIED | APPLICATIONS_CLOSED | REQUEST_TERMINAL
 → 403 APPLICATION_NOT_AUTHORIZED
-No AI call or contributor-attempt quota occurs on submission.
+No AI validation call occurs on submission. The deterministic eligibility gate runs
+before an Application row is created; only an eligible submission reaches the
+Free/Gold daily Application quota, and only a successful Application consumes it.
 
 GET  /me/applications?status=…        (contributor)
 POST /applications/:id/withdraw       (contributor, pre-Owner-Decision only)
@@ -147,7 +149,11 @@ GET /applications/:id/assessment      (owner)
 ```
 Scheduled behavior: day-3 owner nudge; day-5 `overdue: true`; day-7 → `EXPIRED` + contributor notification. Assessment state never changes Application state or creates an admin eligibility queue. Exact Assessment Request/Attempt DTOs, retry policy, snapshots, and audience serializers require the Sprint 4 specification.
 
-## 6. Invitations (DEC-003)
+## 6. Invitations (DEC-003 — historical, superseded by DEC-077/110)
+
+Owner-side matching and invitations are retained below as decision history. The
+current release exposes pull-only contributor recommendations and publishes no
+match notifications; these routes are not an implementation contract.
 
 ```http
 POST /tasks/:taskId/invitations       (owner, Silver/Gold, from match results)

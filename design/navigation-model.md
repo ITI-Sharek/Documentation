@@ -1,6 +1,6 @@
 # Share-k — Navigation Models (Step 4)
 
-> **Contributor IA correction (DEC-030–DEC-035, 2026-07-20):** quota/plan labels in the contributor shell are superseded. Applications and skills are approved as proposed destinations only and must not enter production navigation until their routes, DTOs, APIs, and contextual authorization are mapped. See `contributor-experience-brief.md` and `contributor-implementation-readiness.md`.
+> **Contributor IA correction (DEC-078/079, 2026-08-14):** AI fit remains advisory, but the eligibility gate and daily Application allowance are current policy. Applications and skills remain contextual destinations whose production navigation must follow the implemented routes, DTOs, and authorization. Use Free/Gold labels and show the gate and quota as separate states; neither is an upsell. See `product/governance/decision-log.md` and `architecture/state-model.md`.
 
 > Four distinct navigation systems — one per audience. They deliberately do **not** share one structure: the public site sells, the contributor app is a personal workspace, the owner app is a review pipeline, the admin app is a queue processor.
 > RTL note: every model must mirror fully in Arabic — sidebar position, chevrons, breadcrumb separators, stepper direction, badge placement. Directional icons flip; technical tokens (repo names, code) stay LTR.
@@ -39,7 +39,7 @@
 6. ---
 7. **Settings** (`/settings`)
 
-Sidebar footer: plan chip ("Bronze · 1/2 applications today") → `/settings/subscription`. Quota lives permanently in nav per Principle 7 (limits visible before the act).
+Sidebar footer: plan chip ("Free · 0/1 applications today") → `/settings/subscription`. The same slot shows Gold usage as `0/5`; quota remains visible before the act.
 
 ### Top bar
 - Left: page title / contextual breadcrumb
@@ -74,7 +74,7 @@ Contributors don't create — they *apply*. No global "+" button; the primary CT
 4. ---
 5. **Settings**
 
-Sidebar footer: plan chip ("Silver · 14/20 orders this month") → `/settings/subscription`.
+Sidebar footer: plan chip ("Free · 0/5 requests this month" or "Gold · 0/30") → `/settings/subscription`.
 
 ### Primary creation actions (two, both explicit)
 - **Import project** — `/my-projects` primary button (+ empty-state hero).

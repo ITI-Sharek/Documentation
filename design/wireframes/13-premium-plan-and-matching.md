@@ -4,6 +4,15 @@
 > contract, not Figma approval. The Figma source of truth remains unresolved
 > under DEC-027.
 
+> **Current implementation sync (DEC-077/078/079/110, 2026-08-14):** The
+> Bronze/Silver/Gold tiers, owner-side matching, invitations, and
+> publish-time notifications described below are historical. Current plans
+> are Free/Gold, owner Request limits are 5/30 per month, contributors have
+> 1/5 daily Application limits, eligibility is plan-independent and runs
+> before quota enforcement, and recommendations are pull-only for
+> contributors (Gold up to 10). Use the current decision log and backend API
+> contract for implementation.
+
 ## Policy guardrails
 
 This design follows DEC-026, DEC-031, DEC-036, DEC-039, DEC-003, and the
@@ -349,7 +358,7 @@ entitlement and must still authorize an Analysis Set and Run.
 | Gold recommended tasks | Wireframe D, entitled and locked states |
 | Priority visibility indicators | Plan/status language is additive and never a selection guarantee |
 | Benefits clear at order creation | Request usage appears before the form |
-| No contributor Application quota/upgrade gate | Contributor plan and Request/Application rules explicitly say no quota |
+| No contributor Application quota/upgrade gate | Historical acceptance; current Free/Gold quota and plan-independent eligibility gate are documented above |
 | Benefits clear during matching | Plan chip, match depth, confidence, reasoning, and invitation copy |
 | Benefits clear in notifications | Match-found notification has safe copy and a Request destination |
 | Benefits clear in guidance | Guidance is explicitly independent of plan and eligibility |

@@ -2,9 +2,21 @@
 
 > **Policy correction (DEC-031 and DEC-039; 2026-07-27):** User Story 6.2 and every contributor daily Application limit or Application upgrade gate below are superseded and must not be implemented as written. The later paid feature is `PROJECT_MATERIAL_ANALYSIS`; during Sprint 4 it uses seeded/demo/admin entitlement assignment with no checkout.
 >
-> **Re-correction (DEC-077 and DEC-079; 2026-08-14):** contributor daily Application limits are reinstated, but **not** in this document's shape. Bronze/Silver/Gold no longer exists — there is one paid tier, `gold`, at 500 EGP/month — and the allowance is 1 Application per UTC day on free, 5 on Gold. Build from `product/phased-monetization-plan.md` Phase 1 and DEC-077/079, not from the numbers below. Separately, DEC-078 adds a plan-independent eligibility gate that can also block a submission; it is not a premium feature and must never be presented as one.
+> **Re-correction (DEC-077/078/079/110; 2026-08-14):** this Sprint 6 draft is
+> historical where it describes Bronze/Silver/Gold or owner-side matching.
+> The current contract is Free/Gold (500 EGP for 30 days), Free/Gold daily
+> Application allowances of 1/5, a plan-independent eligibility gate before
+> submission, and pull-only contributor recommendations (Gold up to 10).
+> Build from the current decision log and backend API contract, not from the
+> superseded acceptance numbers below.
 
-**Sprint Goal:** Enforce owner-side premium limits and entitlements while enabling AI contributor matching and premium recommendations.
+> The story text and journeys below are retained as historical Sprint 6 design
+> history. Active implementation work must use the current Free/Gold,
+> eligibility, quota, and pull-only recommendation contracts stated above.
+
+**Current sprint goal:** Enforce Free/Gold owner Request limits and contributor
+Application allowances while keeping eligibility plan-independent and serving
+pull-only contributor recommendations.
 **Duration:** Week 6
 
 ---

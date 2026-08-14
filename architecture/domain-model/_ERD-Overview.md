@@ -75,8 +75,9 @@ erDiagram
 
 ### Application and assessment
 
-- Every Application that passes ordinary non-AI rules starts in `pending_owner_review`.
-- AI never hides, blocks, ranks, accepts, declines, or creates admin eligibility review.
+- Every Application that passes the deterministic eligibility gate and ordinary rules starts in `pending_owner_review`.
+- Advisory Fit AI never hides, blocks, ranks, accepts, declines, or creates admin eligibility review.
+- Eligibility is a deterministic comparison of frozen required skill levels against approved contributor skills; it is separate from plan entitlements.
 - Assessment is optional, owner-requested, and fixed to submission snapshots.
 - FastAPI returns structured evidence-citing findings; NestJS validates and derives Fit Band.
 - Confidence is categorical. `unknown` and `unavailable` are decision-neutral.

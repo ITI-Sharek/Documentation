@@ -52,6 +52,14 @@ _Avoid_: Cover letter, bid
 An owner-authored statement of the capability or outcome expected from a contributor to a Contribution Request. It is classified as Required when central to completion or Preferred when helpful but nonessential; technology tags may describe it but are not substitutes for it.
 _Avoid_: Technology, skill keyword
 
+**Required Skill Level**:
+The proficiency — beginner, intermediate, or advanced — that a Contribution Request demands in one named skill. It is inferred from the Request's own content, editable by the owner while the Request is a draft, and frozen at publication so that a later edit cannot change why an earlier contributor was refused. Only levels marked Required constrain submission; Preferred levels are advisory.
+_Avoid_: Difficulty, seniority, contributor rating, Advisory Fit band
+
+**Eligibility Evaluation**:
+The deterministic backend comparison of a contributor's **approved** skills against a Contribution Request's frozen Required Skill Levels, recorded append-only with its outcome and any blocking skills. It decides only whether the person may submit; it never ranks applicants, scores them, or influences the owner's selection, and it is computed by NestJS rather than returned by a model.
+_Avoid_: Advisory Fit Assessment, AI verdict, screening score, rejection
+
 **Project Material**:
 An owner-provided document or image attached to a Project as public context or restricted collaboration context. It may inform private AI Draft Suggestions but is not itself generated Project data.
 _Avoid_: Request Material, repository evidence, AI output

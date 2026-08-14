@@ -54,10 +54,10 @@ Advisory Fit Assessment state runs beside this machine and never transitions it.
 ## Business Rules
 
 1. **Immediate Owner Review**: Every otherwise-valid submission starts in `pending_owner_review` and is visible to the owner immediately.
-2. **No AI Gate**: No AI result hides, blocks, ranks, accepts, declines, or routes an Application to admin eligibility review.
+2. **One Gate, Before Submission** (DEC-078, ADR 0015): an Eligibility Evaluation compares the contributor's **approved** skills against the Request's frozen `required` skill levels inside the submission transaction. Failing it refuses the submission with `403 APPLICATION_BLOCKED_SKILL_GAP` and creates **no Application row** — so no Application status, snapshot, audit row, or daily-allowance slot is produced, and the machine below is untouched. No *other* AI result hides, blocks, ranks, accepts, declines, or routes an Application to admin eligibility review; Advisory Fit in particular remains decision-neutral (DEC-030/036).
 3. **Ordinary Blockers Only**: Closed/cancelled Requests, duplicate submission, missing authorization, or terminal state may prevent submission.
 4. **Unique Application**: A contributor cannot hold duplicate Applications for the same Request under the approved reapplication policy.
-5. **No Contributor Attempt Quota**: Legacy daily Application-attempt limits are removed by DEC-031.
+5. **Daily Application Allowance** (DEC-079, superseding DEC-031's removal): a free contributor may create 1 Application per UTC calendar day and a Gold contributor 5. The limit is resolved from the entitlements service and checked only **after** the eligibility gate passes. A slot is consumed by a successfully created Application alone — never by a replay, duplicate, validation failure, or eligibility block — and withdrawal does not refund it. Refusal states `used`, `limit`, and the exact UTC instant the allowance refills.
 6. **Fixed Basis**: Requirement and authorized Evidence Snapshots are fixed at submission for every later Assessment Request.
 7. **Optional Assessment**: The owner may request an Advisory Fit Assessment but may decide without it or while it is pending/unavailable.
 8. **Human Decision**: Acceptance and decline are explicit Owner Decisions. Acceptance creates an Assignment and changes sibling pending Applications to `not_selected`.

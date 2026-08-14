@@ -15,9 +15,17 @@ contracts.
 - Silver owners see up to five matches. Gold owners see up to ten and may
   trigger the approved Gold auto-notification behavior. Bronze owners see an
   honest locked preview.
-- Contributor Application submission is never quota-limited or blocked by a
-  contributor plan. No screen may show a daily Application counter, quota
-  error, or upgrade gate.
+- **Superseded by DEC-079 (2026-08-14):** contributor Application submission
+  *is* quota-limited again — 1 per UTC day on free, 5 on Gold. A daily
+  Application counter, a quota-refusal state naming `used`, `limit`, and the
+  refill instant, and an upgrade path are all in scope. The earlier guardrail
+  forbidding them no longer applies.
+- **Added by DEC-078 (2026-08-14):** a contributor may also be blocked from
+  applying by the eligibility gate, which is independent of plan and identical
+  for free and Gold. Never merge the two refusals into one screen state: a
+  quota refusal says *"not today"* and an eligibility block says *"not yet, and
+  here is the path"*. Neither may be presented as an upsell — the gate has no
+  paid bypass, and offering one would be false.
 - An invitation is not an Assignment, Application, selection, or priority
   guarantee. The contributor still uses the ordinary Application path and the
   owner still decides.
@@ -104,9 +112,9 @@ without duplicating entitlement logic in each screen.
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ YOUR CONTRIBUTOR PLAN                                [ BRONZE ]          │
 │                                                                         │
-│ APPLICATIONS                                                            │
-│ Available under the ordinary rules for each Contribution Request.      │
-│ There is no daily plan quota.                                           │
+│ APPLICATIONS                                       [ 1 of 1 today ]     │
+│ Refills 00:00 UTC. Gold raises this to 5 per day.                      │
+│ Some Requests also need approved skills at a set level.                │
 │                                                                         │
 │ BENEFITS                                                                │
 │ • Basic task discovery and notifications                                │

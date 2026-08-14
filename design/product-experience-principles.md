@@ -16,7 +16,9 @@ Eight principles that govern every Share-k design decision. Each is grounded in 
 
 ## 2. Explainable AI, always
 
-**Explanation.** Every AI output surfaced to a user—fit assessment, recommendation, skill assessment, or evidence summary—carries plain-language reasoning, confidence, uncertainty, and audience-safe evidence attribution. A number without a reason is forbidden. AI fit is advisory and never prevents an application solely because of its conclusion; the project owner decides whom to select. (DEC-030, DEC-033.)
+**Explanation.** Every AI output surfaced to a user—fit assessment, recommendation, skill assessment, or evidence summary—carries plain-language reasoning, confidence, uncertainty, and audience-safe evidence attribution. A number without a reason is forbidden. Advisory Fit stays advisory: it never ranks, scores, or selects, and the project owner decides whom to select. (DEC-030, DEC-033.)
+
+Exactly one AI-derived output may prevent an action, and it is held to a higher standard: the Eligibility Evaluation (DEC-078, ADR 0015). The model infers the *work's* required skill levels and never sees the contributor; the owner may correct the set before publishing; it freezes at publication; and the backend, not the model, derives the refusal deterministically from that frozen set. A block must therefore always render as "not yet, and here is the path" — every missing skill named with its required and current level, and a route to add repositories and request re-analysis — never as a rejection or a verdict about the person. A provider outage returns a retriable error, never a block.
 
 **Good UI.** "Limited fit. Supporting evidence: reviewed Node.js and REST API work. Missing evidence: recent JWT or OAuth work. Confidence: moderate because one supporting source is private and cannot be shown here. You may still apply; the project owner makes the final decision."
 

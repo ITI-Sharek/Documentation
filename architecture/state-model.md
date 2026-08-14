@@ -1,8 +1,10 @@
-# Share-k — Product State Model **v3 (approved)**
+# Share-k — Product State Model **v4 (approved)**
+
+> **Phase 0 correction (DEC-078, ADR 0015, 2026-08-14):** an Eligibility Evaluation sits ahead of `PENDING_OWNER_REVIEW` and can terminate a submission **before an Application row exists**. It also gates Contribution Proposal creation and new Proposal Versions. No Application status is added or restored — the refusal happens outside the machine.
 
 > **Sprint 4 correction (DEC-036–DEC-039, 2026-07-27):** Application submission routes every otherwise-valid Application directly to owner review. Advisory Fit Assessment is an optional sidecar and never an Application gate. Contribution Proposal is a separate lifecycle. This version incorporates and completes the earlier DEC-030–DEC-035 correction.
 
-> **Version note**: v3 supersedes the v2 Application and Task Invitation gate semantics while preserving the approved Project, Contribution Request, Delivery, and profile states except where a newer decision says otherwise. The ERD/schema must migrate to match (`architecture/domain-model/_MVP-DECISION-DELTA.md`).
+> **Version note**: v4 adds the pre-submission Eligibility Evaluation to the Application and Contribution Proposal sections and leaves every other v3 machine intact. v3 superseded the v2 Application and Task Invitation gate semantics while preserving the approved Project, Contribution Request, Delivery, and profile states except where a newer decision says otherwise. The ERD/schema must migrate to match (`architecture/domain-model/_MVP-DECISION-DELTA.md`).
 >
 > Visual priority: **Blocking** (owns the screen) > **Attention** (badge/banner) > **Info** (chip) > **Quiet** (muted/history).
 > Labels en / ar follow the controlled glossary (`arabic-glossary.md`, DEC-014). UI copy uses only the active language (DEC-008).
@@ -67,10 +69,38 @@ PUBLISHED → EXPIRED (deadline passes unassigned — approved state)
 
 ---
 
-## 4. Application (DEC-004/005, DEC-030/031/036)
+## 4. Application (DEC-004/005, DEC-030/031/036, DEC-078/079)
+
+### Pre-submission gate (DEC-078, ADR 0015)
+
+The Eligibility Evaluation runs **inside the submission transaction**, ahead of
+the machine below. It is not a state — nothing is persisted as an Application
+until it passes.
 
 ```
-(otherwise-valid submit)
+(submit) → Eligibility Evaluation ─ eligible ─→ daily allowance check ─→ PENDING_OWNER_REVIEW
+                  │                                      │
+                  └─ blocked ─→ 403 APPLICATION_BLOCKED_SKILL_GAP
+                                (no Application row, no Application audit row,
+                                 one append-only EligibilityEvaluation record,
+                                 no daily slot consumed)
+```
+
+| Outcome | Meaning · rules | Actions / recovery | Priority | Notification |
+|---|---|---|---|---|
+| ELIGIBLE | The contributor's **approved** skills meet or exceed every `required` level in the Request's frozen Requirement Snapshot. `preferred` levels are ignored. Recomputed at submit — a verdict previously returned by `GET /tasks/:requestId/eligibility` is never trusted | Continue to the ordinary submission rules | — | — |
+| BLOCKED | At least one `required` skill is missing from, or below, the contributor's approved set. Pending, rejected, and disputed skills never count. A contributor with no approved skills is blocked against **every** required skill, not an empty list | Response names each blocking skill with `requiredLevel` and `contributorLevel` (`null` when absent) · request skill-gap guidance for exactly that gap (ADR 0014, second trigger) · add repositories → re-analysis → admin approval → resubmit | **Blocking** (replaces the submit action; never rendered as a rejection) | — (synchronous refusal; guidance arrives asynchronously) |
+| UNAVAILABLE | Inference or evaluation could not complete. **Fails open** — a retriable error distinct from a skill block. A provider outage must never look like a judgement about the contributor | Retry | Attention | — |
+
+A block carries no reputation, profile, or eligibility-status effect and is
+explicitly recoverable: approving a higher skill level flips the verdict with no
+other action. Daily Application allowance (DEC-079) is checked only **after** the
+gate passes, so a blocked attempt never consumes a slot.
+
+### Application machine
+
+```
+(gate passed, otherwise-valid submit)
 PENDING_OWNER_REVIEW ─ accept ─────────────→ ACCEPTED
         ├─ owner declines ─────────────────→ DECLINED_BY_OWNER
         ├─ another Application accepted ──→ NOT_SELECTED
@@ -103,9 +133,25 @@ NOT_REQUESTED
 
 Assessment state never changes the Application state above. Low confidence, inconclusive findings, and technical failure do not enter admin eligibility review. The owner may decide before, during, or after assessment processing.
 
+Advisory Fit and the Eligibility Evaluation are **not** redundant and must not be
+conflated: the gate is the coarse, level-based pre-filter answering *"may this
+person apply?"* before an Application exists; Advisory Fit is the owner's
+optional, evidence-cited, per-Requirement read on the applicants who got
+through, answering *"which of these should I pick?"*. Advisory Fit remains
+decision-neutral (DEC-030/036).
+
 ---
 
-## 5. Contribution Proposal (DEC-037)
+## 5. Contribution Proposal (DEC-037, DEC-078)
+
+The same Eligibility Evaluation gates **both** Proposal creation and every new
+Proposal Version, because a new version can escalate scope beyond what the
+proposer can evidence. A proposer has no owner-authored Request to compare
+against, so the required levels are inferred from the **proposal content**.
+A block returns `PROPOSAL_BLOCKED_SKILL_GAP` — the same payload shape as the
+Application block, one shape with two triggers — and leaves the aggregate
+untouched: no proposal row on a blocked create, and the prior version stays
+latest on a blocked version.
 
 ```
 PENDING_OWNER_RESPONSE ─ owner requests revision ─→ REVISION_REQUESTED

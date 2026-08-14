@@ -183,5 +183,26 @@ implements these decisions.
 - DEC-077 supersedes the three-tier Bronze/Silver/Gold plan ladder wherever it appears. Owner-side limits change from 10/20/30 to 5 (free) / 30 (Gold).
 - DEC-079 supersedes the contributor-quota clause of DEC-031 only. DEC-031's removal of plan-based *guidance* restrictions and its preservation of owner-side limits are unchanged.
 - DEC-079 supersedes the DEC-006 quota-consumption trigger. Quota is consumed by a created Application, not by a started AI validation, because DEC-030 and DEC-036 removed AI as an Application gate.
-- Neither decision reinstates an eligibility gate. DEC-078 and the eligibility half of the Phase 0 governance work remain unrecorded and are `P0-D01`'s responsibility; nothing in Phase 1 depends on them.
+- Neither decision reinstates an eligibility gate. That is DEC-078, recorded in the Phase 0 batch below; nothing in Phase 1 depends on it, and nothing in Phase 0 depends on these two.
 - **Commission is not surfaced anywhere in Phase 1.** DEC-077 fixes the rate, but there are no paid tasks for it to apply to until Phase 2, and advertising an unusable benefit is ruled out by the product principles.
+
+## 2026-08-14 — Phase 0 eligibility gate
+
+Approved by: product owner (Karim). Source: `product/phased-monetization-plan.md`
+("Phase 0 — Eligibility gate", `P0-D01`). Recorded here before any code
+implements the gate, because the decision log is rank 1 in `source-of-truth.md`
+and DEC-078 reverses three merged, binding decisions. Phase 0 is an independent
+track: it carries no monetization and does not depend on DEC-077 or DEC-079.
+
+| ID | Decision | Reflected in |
+|---|---|---|
+| DEC-078 (eligibility gate as a hard block) | **The AI eligibility gate is reinstated as a hard block, and it is actionable, universal, and free.** An agent infers the required skills *and levels* of a Contribution Request from the Request's own content; the owner may override the set while the Request is a draft; it freezes at publication and is snapshotted onto every Application. A contributor whose **approved** skills fall below a `required` level cannot submit an Application against that Request, and cannot submit a Contribution Proposal or a new Proposal Version whose inferred scope exceeds their evidenced level. The refusal names every blocking skill, its required level, and the contributor's current level (or its absence), and routes to adding repositories and requesting re-analysis. Pending, rejected, and disputed skills never count; `preferred` rows never block. The block happens **before** an Application row exists, so no Application status is added and the Application state machine is unchanged. NestJS derives the verdict deterministically from the frozen snapshot — the model returns findings, never a verdict (ADR 0015). Inference failure fails open with a retriable error, never a silent block. The gate has **no tier gating**: it is identical for free and Gold contributors. Advisory Fit is retained and re-scoped — the gate answers *"may this person apply?"*, Advisory Fit answers *"which of these applicants should the owner pick?"*. | ADR 0015; `product/phased-monetization-plan.md` Phase 0; `CONTEXT.md`; `architecture/state-model.md` v4 §4/§5; `architecture/domain-model/_MVP-DECISION-DELTA.md` §13; conflict register CR-16; Sharek `P0-B01`–`P0-B05`; AI_Agents `P0-A01`; Frontend `P0-F01` |
+
+### Supersessions (2026-08-14 Phase 0)
+
+- DEC-078 supersedes the **application-blocking clause of DEC-030** — "an AI conclusion alone never prevents an application from reaching the project owner". An AI-inferred, owner-overridable, human-reviewable level bar now can. Everything else in DEC-030 stands: the `STRONG | PARTIAL | LIMITED | UNKNOWN | UNAVAILABLE` contributor-facing fit vocabulary, its evidence/confidence/uncertainty requirements, and the owner's final selection decision are unchanged.
+- DEC-078 supersedes the **Application-gating clause of DEC-036** — that every otherwise-valid Application routes directly to owner review with no AI gate ahead of it. Applications that clear the gate still route directly to the owner exactly as DEC-036 specifies; DEC-036's removal of `pending_validation`, `eligible`, `ineligible`, `review_needed`, `blocked_ineligible`, and `validation_failed` from the Application status enum is **not** reversed, because the gate refuses before an Application row exists.
+- DEC-078 does **not** supersede the DEC-030/DEC-036 rule that Advisory Fit Assessment is optional, owner-requested, and decision-neutral. Advisory Fit still never changes Application state.
+- DEC-078 does **not** supersede DEC-031's removal of plan-based *guidance* restrictions, nor ADR 0014/DEC-076's contributor-requested skill-gap guidance. Guidance gains a second trigger — a recorded block — and keeps its existing explicit-request route unchanged for free and Gold contributors alike.
+- The contributor-quota clause of DEC-031 is superseded by **DEC-079** in the Phase 1 batch above, not by DEC-078. The two decisions are independent: the gate ships without quotas and quotas ship without the gate.
+- DEC-079's rule that a daily Application slot is consumed only by a successfully created Application already excludes an eligibility block. No change is needed there.

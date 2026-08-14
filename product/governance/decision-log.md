@@ -165,3 +165,23 @@ Approved by: product owner (Karim), in-session, 2026-08-11.
 - DEC-041 supersedes DEC-017 only for Assignment-scoped chat, calls, and the shared realtime foundation approved in this phase. Kanban, discussions, standalone roadmaps, and a general PM workspace remain deferred.
 - DEC-041 does not create the owner decision-work `/inbox` rejected by DEC-009; `/messages` contains Assignment Conversations, not review-queue work.
 - DEC-044 does not supersede DEC-015: ingestion progress continues to use its approved polling contract unless separately reconsidered.
+
+## 2026-08-14 — Phase 1 commercial model and contributor allowances
+
+Approved by: product owner (Karim). Source: `product/phased-monetization-plan.md`
+("Approved commercial model (DEC-077)" and Phase 1 `P1-B03`). Recorded here
+because the decision log is rank 1 in `source-of-truth.md` and the schema now
+implements these decisions.
+
+| ID | Decision | Reflected in |
+|---|---|---|
+| DEC-077 (single paid tier) | **One paid tier per role.** `free` is the absence of a subscription and `gold` is the single paid plan at 500 EGP / ~$10 per month. An owner gets 5 published Contribution Requests per month on free and 30 with top priority on Gold; a contributor gets 1 Application per day and no matched projects on free, and 5 per day with 10 matched projects on Gold. Both tiers pay 0% commission on Gold. Unpaid contribution stays the default and is free for both sides; money on a task is an accelerator an owner opts into. This supersedes every Bronze/Silver/Gold clause in DEC-003, DEC-004, DEC-006, and DEC-026. | `product/phased-monetization-plan.md`; Sharek migrations `20260814090000_single_paid_tier_plans` and `20260814100000_subscription_source_and_billing_period`; `src/modules/subscriptions` |
+| DEC-079 (contributor daily Application limits) | **Contributor daily Application limits are reinstated.** A free contributor may submit 1 Application per UTC calendar day; a Gold contributor may submit 5. The limit is resolved from the entitlements service, never duplicated at an enforcement point. A slot is consumed only by a successfully created Application — never by a replay, a duplicate, a validation failure, or an eligibility block — and **withdrawal does not refund it**, because refunding would make withdraw-and-resubmit an unlimited-application loop. Refusal states `used`, `limit`, and the exact UTC instant the allowance refills. This supersedes the contributor-quota clause of DEC-031 and replaces the DEC-006 rule that quota is consumed when AI validation starts: there is no AI gate on submission, so the quota attaches to the created Application instead. | `product/phased-monetization-plan.md` Phase 1; Sharek `src/modules/applications` README and `ApplicationDailyQuotaService`; `docs/api-contracts.md` |
+
+### Supersessions (2026-08-14 Phase 1)
+
+- DEC-077 supersedes the three-tier Bronze/Silver/Gold plan ladder wherever it appears. Owner-side limits change from 10/20/30 to 5 (free) / 30 (Gold).
+- DEC-079 supersedes the contributor-quota clause of DEC-031 only. DEC-031's removal of plan-based *guidance* restrictions and its preservation of owner-side limits are unchanged.
+- DEC-079 supersedes the DEC-006 quota-consumption trigger. Quota is consumed by a created Application, not by a started AI validation, because DEC-030 and DEC-036 removed AI as an Application gate.
+- Neither decision reinstates an eligibility gate. DEC-078 and the eligibility half of the Phase 0 governance work remain unrecorded and are `P0-D01`'s responsibility; nothing in Phase 1 depends on them.
+- **Commission is not surfaced anywhere in Phase 1.** DEC-077 fixes the rate, but there are no paid tasks for it to apply to until Phase 2, and advertising an unusable benefit is ruled out by the product principles.

@@ -126,3 +126,36 @@ The safe stretch specification must introduce separate persistence for:
 - individually adoptable AI Draft Suggestions.
 
 Upload is not AI consent. Raw content, extracted text, and embeddings must not be copied into the append-only audit trail. Deletion preserves only non-content audit metadata and removes content from future access/retrieval before asynchronous purge. Exact schemas are deliberately deferred until the safe storage, authorization, deletion, and AI contracts are specified; incomplete upload safeguards are a release blocker rather than follow-up work.
+
+## 13. ELIGIBILITY GATE — required skill levels and evaluations (DEC-078, ADR 0015)
+
+Two new aggregates. Neither adds a value to the Application status enum: the gate
+refuses before an Application row exists, so §2's enum stands exactly as written.
+
+```text
+contribution_request_skill_requirements
++ id                       UUID PK
++ contribution_request_id  UUID FK → contribution_requests  ON DELETE CASCADE
++ skill_name               VARCHAR
++ skill_name_normalized    VARCHAR    UNIQUE (contribution_request_id, skill_name_normalized)
++ required_level           ENUM beginner | intermediate | advanced
++ kind                     ENUM required | preferred
++ source                   ENUM ai_inferred | owner_override
++ confidence               ENUM high | medium | low        (never a percentage; never public)
++ position                 INT
+```
+Rules: editable only while the owning Contribution Request is `draft`; a write against a published Request is refused with `REQUEST_SKILL_REQUIREMENTS_FROZEN`; a draft update replaces the set atomically. `owner_override` rows always win over re-inference and survive it. Publication requires at least one `required` row (`REQUEST_SKILL_REQUIREMENTS_MISSING`). The frozen set is copied into the Application Requirement Snapshot (§2, `requirement_snapshot_id`) at submission, so editing a later draft can never alter an existing Application's basis. Public Request payloads expose skill names and levels but **never** `confidence`, `source`, or any model identifier.
+
+```text
+eligibility_evaluations                       (append-only; never updated or deleted)
++ id                            UUID PK
++ contributor_id                UUID FK → users
++ contribution_request_id       UUID FK → contribution_requests   NULLABLE
++ contribution_proposal_id      UUID FK → contribution_proposals  NULLABLE
++ outcome                       ENUM eligible | blocked
++ blocking_skills               JSONB   ({ skillName, requiredLevel, contributorLevel })
++ requirement_snapshot_version  INT
++ evaluated_at                  TIMESTAMP
+  CHECK: exactly one of contribution_request_id / contribution_proposal_id is NOT NULL
+```
+Rules: written inside the submission transaction, for both outcomes. Ordering is `beginner < intermediate < advanced`; a required skill the contributor does not hold at all blocks; only **approved** skills count, per the §1 qualification rule in `state-model.md`. `preferred` rows never block. A blocked submission produces exactly one row with `outcome: blocked`, **no** Application row, **no** Application audit row, and **no** consumed daily-Application slot (DEC-079). A recorded blocked evaluation is the handle a contributor uses to request skill-gap guidance for that exact gap (ADR 0014's second trigger); guidance generation failure never removes the deterministic blocking-skill list. Backend owns Prisma specification and migration work; this delta does not authorize implementation.

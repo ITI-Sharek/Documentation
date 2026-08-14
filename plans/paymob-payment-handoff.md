@@ -1,22 +1,28 @@
 # Paymob Sandbox Payment Initiative
 
 Date: 2026-08-13  
-Status: Approved for isolated sandbox engineering; not approved for MVP release  
-Decision: DEC-077  
+Status: Approved for isolated sandbox engineering and capstone demo validation; not approved for shared, staging, or production release
+Decisions: DEC-077, DEC-078, DEC-079
 Provider: Paymob sandbox  
 First purchase shape: one-time hosted checkout for a Share-k plan
 
+PAY-00 status: the Free/Gold commercial model, eligibility boundary, and
+account identity/currency/integration are confirmed; secret storage and public
+Share-k callback/redirect URLs remain open.
+
 ## Outcome
 
-Share-k may start a Paymob sandbox integration as a separate engineering track.
-The work must remain disabled by default and must not make plan purchasing
-available in the current MVP or Sprint 9 experience until the commercial
-decisions, Paymob account setup, and release gates in this document are closed.
+Share-k may start a Paymob sandbox integration as a separate engineering track
+and may demonstrate it in the isolated capstone environment. The work must
+remain disabled by default outside that environment and must not make plan
+purchasing available in the shared MVP, Sprint 9, staging, or production
+experience until the remaining account and release gates in this document are
+closed.
 
-The first safe implementation slice is backend-only: establish the payments
-module, a narrow provider contract, Paymob intention creation, callback HMAC
-verification, configuration, and focused tests. It creates no payment rows,
-checkout route, subscription mutation, or frontend purchase action.
+The current backend slice is implemented but remains disabled by default outside
+an explicitly isolated sandbox. It includes a backend-owned Free/Gold catalog,
+payment attempts, idempotent checkout creation, and payer-scoped payment status.
+It does not process callbacks or activate subscriptions; those remain PAY-04.
 
 ## Current-phase assessment
 
@@ -27,10 +33,10 @@ MVP feature.**
 |---|---|
 | Sprint 5 and Sprint 6 implementation are closed | Subscription plans and entitlements exist, so payment can later activate an established plan contract. |
 | Sprint 9 is the approved next product phase | Payment work must not displace or silently enter the realtime phase release scope. |
-| DEC-026 excludes a real provider from MVP unless a demo explicitly requires it | DEC-077 authorizes sandbox engineering only and preserves the production/MVP boundary. |
+| DEC-026 excludes a real provider from MVP unless a demo explicitly requires it | DEC-077 authorizes the isolated sandbox foundation; DEC-078 is the independent eligibility gate and does not authorize checkout. |
 | The frontend worktree contains unrelated in-progress changes | Frontend payment work is deferred until that worktree is clean or explicitly handed over. |
-| Prices, currency, eligible roles, duration, and change policy are unresolved | A customer-visible checkout and subscription activation cannot be implemented safely yet. |
-| Paymob test credentials and dashboard configuration are not present in the repository | Live sandbox verification remains a human/account setup gate; credentials must never be committed. |
+| Prices, currency, eligible roles, duration, and change policy are confirmed by PAY-00 | PAY-02 and PAY-03 use the approved catalog; payment remains limited to the isolated capstone sandbox until the release gates pass. |
+| Paymob test credentials are not present in the repository | This is correct and required: live sandbox verification remains a human/account setup gate; credentials must never be committed. |
 
 This initiative must be scheduled independently of Sprint 9. A later explicit
 decision may promote it into a release phase after the exit criteria below pass.
@@ -53,23 +59,72 @@ decision may promote it into a release phase after the exit criteria below pass.
 - Contributor reward funding, escrow, payouts, settlement, refunds, disputes,
   chargebacks, and recipient onboarding are a separate future product.
 
-## Decisions required before customer-visible checkout
+## PAY-00 confirmed product decisions
 
-The following are deliberately not guessed:
+Approved by the product owner and recorded in the current commercial decision
+log as DEC-077:
 
-1. Which role contexts may buy a plan: owner, contributor, or both?
-2. What is the authoritative Bronze/Silver/Gold price catalog?
-3. Which currency is enabled for the Paymob sandbox merchant account?
-4. How long does a one-time purchase remain active?
-5. Is the first plan-change policy upgrade-only, or may users downgrade?
-6. What happens when a user with an active paid plan purchases another plan?
-7. Is cancellation merely non-renewal/expiry, or is an operator refund path
-   required before release?
-8. Is Paymob sandbox checkout needed for the capstone demo, or is this strictly
-   post-MVP validation?
+1. Both `owner` and `contributor` role contexts may purchase plans. The first
+   catalog is shared; entitlements remain role-specific.
+2. The authoritative catalog is `free: 0 EGP` and `gold: 500 EGP` (~$10/month).
+   Free is the absence of a subscription and does not use checkout.
+3. Paymob sandbox and the MVP catalog use `EGP`.
+4. Gold is a one-time purchase active for 30 calendar days. There is no
+   automatic renewal or recurring billing.
+5. While Gold is active, another Gold purchase is rejected until expiry. After
+   expiry, Gold may be purchased again; there is no paid downgrade.
+6. A verified Gold purchase starts a fresh 30-day period for that role context.
+   No proration or refund is applied.
+7. There is no self-service cancellation or refund command in the MVP. Access
+   ends at expiry. An operator may manually refund a duplicate, technical, or
+   fraud-related payment through Paymob; this manual path is required before
+   any real customer release, but is not an automated application feature.
+8. Paymob sandbox checkout is required for the capstone demo, but only in an
+   isolated demo environment. It does not authorize shared MVP, staging,
+   production, recurring billing, or contributor reward payments.
 
-Until these are recorded in the decision log, tickets after PAY-01 remain
-blocked even if their engineering detail is otherwise clear.
+DEC-078 is the separate, free eligibility gate: it is identical for free and
+Gold contributors and blocks before Application creation when approved skills
+do not meet frozen required levels. DEC-079 defines the daily Application
+allowance (1 for free, 5 for Gold); an eligibility block never consumes it.
+
+## PAY-00 account evidence
+
+Confirmed from the Paymob sandbox dashboard on 2026-08-13:
+
+| Field | Confirmed value |
+|---|---|
+| Integration name | `ShareK` |
+| Integration ID | `5852767` |
+| Currency | `EGP` |
+| Channel | `online` |
+| Payment method | `VPC` |
+| Integration type | `Non-Shopify` |
+
+The dashboard currently contains the following value in both its Webhook URL
+and Redirect URL fields:
+
+```text
+https://accept.paymobsolutions.com/api/acceptance/post_pay
+```
+
+That is a Paymob-hosted response endpoint, not a Share-k transaction webhook
+or Share-k result page. It must not be treated as proof of payment. Once the
+backend callback route and public frontend result route exist, replace the
+dashboard values with:
+
+```text
+Webhook URL:
+https://<public-sharek-backend>/payments/paymob/webhook
+
+Redirect URL:
+https://<public-sharek-frontend>/payments/result
+```
+
+The current backend workspace has no public HTTPS deployment, payments
+webhook controller, or payment-result frontend route, so these URLs cannot be
+verified or saved as final PAY-00 evidence yet. A deployed HTTPS environment
+or secure HTTPS tunnel is required for the capstone sandbox demo.
 
 ## Provider flow and trust boundary
 
@@ -125,20 +180,23 @@ Paymob transaction callback
 ### PAY-00 — Close product and Paymob account prerequisites
 
 Owner: product owner / Paymob account operator  
-State: required before PAY-02  
+State: product decisions closed; account URLs and secret-store verification remain before PAY-02
 Tracker: <https://github.com/ITI-Sharek/Documentation/issues/1>
 
-- Record the eight decisions above.
-- Create or confirm the Paymob sandbox merchant account.
-- Obtain test secret/public keys, HMAC secret, and enabled integration IDs.
-- Confirm sandbox currency and payment methods.
-- Configure a public HTTPS callback plus success/failure redirects.
+- Record the commercial decisions and the Paymob account evidence above. ✅
+- Create or confirm the Paymob sandbox merchant account. ✅
+- Obtain test secret/public keys and HMAC secret without putting them in Git or
+  issue comments. Pending secret-store verification.
+- Confirm sandbox currency, payment method, and integration ID. ✅ `EGP`,
+  `VPC`, `5852767`.
+- Configure a public HTTPS callback plus success/failure redirects. Pending
+  backend/frontend routes and public deployment.
 - Store credentials only in an approved secret store or local untracked env.
 
 ### PAY-01 — Build the feature-flagged Paymob provider foundation
 
 Owner: backend  
-State: safe to implement now  
+State: implemented in Sharek backend; sandbox-disabled by default
 Tracker: <https://github.com/ITI-Sharek/Sharek/issues/102>
 
 - Add a standard NestJS `payments` module.
@@ -153,13 +211,14 @@ Tracker: <https://github.com/ITI-Sharek/Sharek/issues/102>
 - Add focused unit tests for request mapping, timeout/provider failures,
   response validation, valid/invalid HMAC, and missing configuration.
 - Add module README, env example documentation, and tracker entry.
-- Do not add controllers, Prisma models/migrations, plan catalog, subscription
-  writes, or frontend changes.
+- No callback controller or subscription activation is included in this slice;
+  checkout and payer-scoped status are delivered by PAY-03, while callback
+  processing remains PAY-04.
 
 ### PAY-02 — Add the authoritative catalog and payment persistence
 
 Owner: backend  
-State: blocked by PAY-00 and PAY-01  
+State: implemented in Sharek backend; sandbox release gated
 Tracker: <https://github.com/ITI-Sharek/Sharek/issues/103>
 
 - Add a backend-owned plan/role/amount/currency/duration catalog.
@@ -174,7 +233,7 @@ Tracker: <https://github.com/ITI-Sharek/Sharek/issues/103>
 ### PAY-03 — Add idempotent checkout and payment-status APIs
 
 Owner: backend  
-State: blocked by PAY-02  
+State: implemented and verified; GitHub issue #105 is closed
 Tracker: <https://github.com/ITI-Sharek/Sharek/issues/105>
 
 Proposed API:
@@ -195,7 +254,7 @@ GET  /me/payments/:paymentId
 ### PAY-04 — Process callbacks and activate subscriptions exactly once
 
 Owner: backend  
-State: blocked by PAY-02 and PAY-03  
+State: next implementation slice; PAY-02 and PAY-03 are complete
 Tracker: <https://github.com/ITI-Sharek/Sharek/issues/106>
 
 Proposed API:

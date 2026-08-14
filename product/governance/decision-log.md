@@ -206,3 +206,12 @@ track: it carries no monetization and does not depend on DEC-077 or DEC-079.
 - DEC-078 does **not** supersede DEC-031's removal of plan-based *guidance* restrictions, nor ADR 0014/DEC-076's contributor-requested skill-gap guidance. Guidance gains a second trigger — a recorded block — and keeps its existing explicit-request route unchanged for free and Gold contributors alike.
 - The contributor-quota clause of DEC-031 is superseded by **DEC-079** in the Phase 1 batch above, not by DEC-078. The two decisions are independent: the gate ships without quotas and quotas ship without the gate.
 - DEC-079's rule that a daily Application slot is consumed only by a successfully created Application already excludes an eligibility block. No change is needed there.
+
+### Paymob implementation boundary
+
+The Paymob handoff is an engineering track under DEC-026 and the approved
+Free/Gold commercial model. It may keep a disabled-by-default sandbox provider,
+hosted checkout, and backend-verified callback foundation, but it does not
+authorize shared or production checkout, recurring billing, refunds, payout or
+escrow flows, or Subscription activation until the remaining release gates are
+explicitly approved.

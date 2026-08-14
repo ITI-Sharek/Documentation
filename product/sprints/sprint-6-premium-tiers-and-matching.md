@@ -1,6 +1,8 @@
 # Sprint 6 — Premium Tiers and Contributor Matching
 
-> **Policy correction (DEC-031 and DEC-039; 2026-07-27):** User Story 6.2 and every contributor daily Application limit or Application upgrade gate below are superseded and must not be implemented. Contributor Application submission is not plan-limited. The later paid feature is `PROJECT_MATERIAL_ANALYSIS`; during Sprint 4 it uses seeded/demo/admin entitlement assignment with no checkout.
+> **Policy correction (DEC-031 and DEC-039; 2026-07-27):** User Story 6.2 and every contributor daily Application limit or Application upgrade gate below are superseded and must not be implemented as written. The later paid feature is `PROJECT_MATERIAL_ANALYSIS`; during Sprint 4 it uses seeded/demo/admin entitlement assignment with no checkout.
+>
+> **Re-correction (DEC-077 and DEC-079; 2026-08-14):** contributor daily Application limits are reinstated, but **not** in this document's shape. Bronze/Silver/Gold no longer exists — there is one paid tier, `gold`, at 500 EGP/month — and the allowance is 1 Application per UTC day on free, 5 on Gold. Build from `product/phased-monetization-plan.md` Phase 1 and DEC-077/079, not from the numbers below. Separately, DEC-078 adds a plan-independent eligibility gate that can also block a submission; it is not a premium feature and must never be presented as one.
 
 **Sprint Goal:** Enforce owner-side premium limits and entitlements while enabling AI contributor matching and premium recommendations.
 **Duration:** Week 6

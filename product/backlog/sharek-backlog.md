@@ -771,8 +771,8 @@
 ---
 
 ## SPRINT 6 — Premium Tiers and Contributor Matching
-**Current policy (DEC-077/078/079, 2026-08-14):** Free/Gold replaces Bronze/Silver/Gold; owner Request limits are 5/30 per month, contributor Application limits are 1/5 per UTC day, and the eligibility gate is plan-independent and runs before the quota. The older owner-matching and quota-free task text below is historical until rewritten against the current backend contracts.
-**Goal:** Enforce current owner entitlements while serving pull-only contributor recommendations and keeping eligibility separate from monetization.
+**Current policy (DEC-077/078/079/080):** Free/Gold replaces Bronze/Silver/Gold; owner Request limits are 5/30 per month, contributor Application limits are 1/5 per UTC day, the eligibility gate is plan-independent, and Gold owners may explicitly generate up to 10 advisory contributor suggestions without automatic notifications.
+**Goal:** Enforce current owner entitlements while serving separate contributor pull recommendations and explicit Gold-owner matching, keeping eligibility separate from monetization.
 **Duration:** Week 6
 
 ### Scrum Tasks
@@ -786,12 +786,12 @@
   1. Design plan status displays.
   2. Design owner order limit messaging.
   3. Design the future paid-state messaging for Project Material Analysis without adding checkout.
-  4. Design the contributor-owned recommendation surface; owner-side matching is out of scope.
+  4. Design the contributor-owned recommendation surface and the separate explicit Gold-owner Matches tab.
   5. Design Gold recommended tasks surface.
   6. Design priority visibility indicators.
   7. Acceptance: plan benefits to be understandable at order creation.
   8. Acceptance: contributor UI displays the Free/Gold quota separately from the plan-independent eligibility gate; neither is presented as a paid bypass.
-  9. Acceptance: plan benefits are clear in recommendations without exposing a score or owner-side match.
+  9. Acceptance: plan benefits are clear in both matching directions without exposing a numeric score.
   10. Acceptance: no publish-time matching notification is promised.
   11. Acceptance: plan benefits are clear in guidance moments.
 
@@ -827,11 +827,11 @@
   4. Use reputation signals in matching.
   5. Use retrieved evidence in matching.
   6. Acceptance: the recommendation route returns at most 10 Gold recommendations.
-  7. Acceptance: owner-side matching and publish-time notifications are out of scope.
+  7. Implement explicit Gold-owner matching for an owned published Request, capped at 10 supplied candidates, without publish-time notifications.
   8. Acceptance: clear confidence/justification output.
 
 - **Dependencies:** TASK-5-04, TASK-4-04, TASK-2-05
-- **Sprint Goal Contribution:** Adds plan-authorized contributor recommendations without introducing owner-side matching.
+- **Sprint Goal Contribution:** Adds separate plan-authorized contributor recommendations and explicit owner matching without automatic product mutations.
 
 #### TASK-6-04 — Implement Premium Benefit APIs
 - **Type:** Story
@@ -841,7 +841,7 @@
 - **Task breakdown:**
   1. Implement APIs for owner priority visibility.
   2. Implement priority order visibility.
-  3. Keep owner-side matching priority and automatic matching notifications out of the current release.
+  3. Expose Gold owner contributor matching while keeping automatic matching notifications out of the current release.
   4. Keep contributor recommendations pull-only.
   5. Implement Gold AI-recommended tasks.
   6. Keep commission unexposed until paid tasks exist.

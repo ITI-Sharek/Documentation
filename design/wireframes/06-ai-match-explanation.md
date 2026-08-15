@@ -1,10 +1,10 @@
 # 06 · AI match / decision explanation (shared pattern)
 
-> **Correction (DEC-078/079, 2026-08-14):** this pattern explains advisory fit,
-> not an AI eligibility verdict. The older Bronze/Silver/Gold owner-matching
-> examples below are historical and superseded: current matching is pull-only
-> contributor recommendations, while eligibility is a separate deterministic
-> gate and the owner retains final selection.
+> **Correction (DEC-078/079/080):** this pattern explains advisory fit and
+> explicit Gold-owner contributor suggestions, never an AI eligibility verdict.
+> Current plans are Free/Gold; owner matching and contributor pull
+> recommendations are separate advisory surfaces, and the owner retains final
+> selection.
 
 **Job**: one reusable explanation anatomy for *every* AI output in the product — validation decisions (contributor + owner views), owner match suggestions, skill assessments. Consistency is the trust mechanism: users learn to read one shape. [Confirmed data: AI_VALIDATION_RESULT / AI_MATCH_RESULT — decision, confidence, justification, matched/missing skills, source attribution.]
 

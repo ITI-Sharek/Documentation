@@ -215,3 +215,11 @@ hosted checkout, and backend-verified callback foundation, but it does not
 authorize shared or production checkout, recurring billing, refunds, payout or
 escrow flows, or Subscription activation until the remaining release gates are
 explicitly approved.
+
+## 2026-08-15 — Gold owner contributor matching
+
+Approved by: product owner (Karim), in-session, 2026-08-15.
+
+| ID | Decision | Reflected in |
+|---|---|---|
+| DEC-080 (explicit owner contributor matching) | A Gold owner may explicitly generate up to 10 advisory contributor suggestions for one owned, published Contribution Request. NestJS authorizes ownership and subscription, discovers the bounded active-contributor set, and supplies approved skills, verified reputation, and closed evidence IDs to FastAPI. FastAPI may rank and explain only that supplied set; it cannot invite, notify, assign, decide eligibility, or mutate platform state. Numeric model scores remain internal; the owner sees ordinal rank, categorical confidence, explanation, matched skills, and a profile action. Free owners see an honest locked state. This coexists with Gold contributor pull recommendations and supersedes only the “no owner-side matching” clauses introduced on 2026-08-14. Generation is explicit—publishing still sends no matching notification. | Sharek `POST /contribution-requests/:requestId/matches/generate`; AI_Agents `POST /contributor-matching/generate`; owner Request Matches tab |

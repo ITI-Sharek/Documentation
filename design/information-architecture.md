@@ -216,7 +216,7 @@ The contributor's critical path from registration to "fully active." Steps are s
 The owner's main working surface.
 - **Tabs**:
   - **Applications** — all Applications that passed the eligibility gate **[Confirmed DEC-078]**, with a transparency line that separates received Applications from the gate; cards: contributor identity + reputation, advisory fit, cover message. Actions: Accept / Reject (with optional reason **[UX-Required]**). Accept consequences explained (task → assigned).
-  - **Recommendations** — contributor-owned pull surface (`GET /contributors/me/recommended-tasks`), not an owner-side matching or invitation workflow. Gold contributors receive up to 10; Free contributors receive an empty list with an upgrade reason. No publish-time matching notification.
+  - **Matches** — explicit Gold-owner contributor matching (`POST /contribution-requests/:requestId/matches/generate`) with up to 10 advisory suggestions, categorical confidence, explanation, matched skills, and profile links. Free owners see a locked state. Generation does not invite, assign, or notify, and publishing sends no matching notification. The contributor-owned pull surface remains separate at `GET /contributors/me/recommended-tasks`.
   - **Delivery** — submitted PR link, contributor notes, review actions: **Approve (rating 1–5 required + feedback)** / Request revision / Reject **[Confirmed — DELIVERY_REVIEW]**. Approval consequence: "marks the contribution complete and updates the contributor's reputation."
   - **Details** — edit request (until assigned), cancel (with confirmation; explains effect on applicants).
 - **States**: draft, published-no-applications, applications-pending-review, assigned-awaiting-delivery, delivery-under-review, completed, cancelled

@@ -197,10 +197,10 @@
 - States: quota-blocked (before entry), draft, publishing, published
 - **MVP**
 
-### 4.6 Request management (`.../requests/$requestId`, tabs Applications / Recommendations / Delivery / Details)
+### 4.6 Request management (`.../requests/$requestId`, tabs Applications / Matches / Delivery / Details)
 - Owner · OJ-3/4 · The owner's main working surface
 - **Applications tab**: every pending Application; cards show identity, reputation, Contribution Approach, Proposed Delivery Duration, optional “Request assessment,” and assessment findings/uncertainty when available → **Accept / Decline**
-- **Recommendations tab**: contributor-owned pull surface is separate from this owner request page; Gold contributors receive up to 10 recommendations and Free contributors receive an empty list with an upgrade reason. No owner-side matches, invitations, or publish-time notifications
+- **Matches tab**: Gold owners explicitly generate up to 10 advisory contributor suggestions, then may refresh or open a contributor profile. Free owners see a locked state. Generation never invites, assigns, or notifies; publishing still sends no matching notification
 - **Delivery tab**: PR link, contributor notes, requirements checklist → **Approve (rating 1–5 + feedback) / Request revision / Reject**; approval-consequence confirm
 - **Details tab**: edit (until assigned), cancel with impact explanation
 - States: per lifecycle — no-applications, reviewing, assigned-waiting, delivery-review, completed, cancelled

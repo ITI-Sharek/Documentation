@@ -1,10 +1,10 @@
 # Entity: TASK_INVITATION
 
-> **Historical only (DEC-077/110, 2026-08-14):** owner-side matching and
-> invitations are not part of the current product contract. Current matching
-> is a pull-only contributor recommendation surface. Do not use this file as an
-> implementation contract; follow the current decision log and backend API
-> contract.
+> **Historical invitation contract:** DEC-080 restores explicit Gold-owner
+> contributor suggestions, but does not restore invitations. The current
+> owner action is to review the suggested contributor's profile; matching does
+> not notify, assign, or create this entity. Do not use this file as an
+> implementation contract unless invitations are separately approved.
 
 > Added 2026-07-12 by approved decision DEC-003 (`product/governance/decision-log.md`).
 

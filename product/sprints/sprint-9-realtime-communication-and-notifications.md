@@ -20,9 +20,9 @@
 - One private Assignment Conversation exists per Assignment, only for its Project owner and assigned contributor.
 - The conversation is writable during active collaboration and retained read-only for 12 months after completion/cancellation.
 - Chat includes text, links, one-level replies, limited reactions, secure attachments, receipts, transient typing/presence, search, targeted reports, and participant export.
-- Calls are on-demand, one-to-one, E2EE, audio/video/screen-share sessions using LiveKit's free Build allowance only.
+- Calls are on-demand, one-to-one, E2EE, audio/video/screen-share sessions using self-operated P2P WebRTC with a TURN relay fallback, staying within the configured TURN bandwidth budget.
 - Notifications are persistence-first, semantic/localized, server-authoritative, reconnect-safe, and shared by every product workflow.
-- No group chat/calls, scheduling, recording, transcripts, voice notes, rich HTML/Markdown, paid communication provider, deep content-safety system, or chat E2EE enters this sprint.
+- No group chat/calls, scheduling, recording, transcripts, voice notes, rich HTML/Markdown, deep content-safety system, or chat E2EE enters this sprint. Call media itself stays free (direct peer-to-peer, no provider in the path); only the TURN relay fallback used when a direct path fails draws on a small, budgeted, usage-based allowance (see ADR 0016) — this is a narrower cost surface than a paid SFU plan, not the "paid communication provider" this sprint otherwise excludes.
 
 ## Delivery rule
 
@@ -90,9 +90,9 @@ Add free, on-demand Assignment Calls with private media and reliable Share-k-own
 
 ### Acceptance
 
-- NestJS authorizes every call and issues short-lived LiveKit credentials behind `CallProvider`.
-- LiveKit Cloud Build is configured without a paid plan; exhausted allowance fails closed with chat unaffected.
-- Per-call E2EE keys reach only the two authorized participants; recording and egress remain disabled.
+- NestJS authorizes every call and issues short-lived ICE server credentials (STUN URLs plus ephemeral TURN username/credential) behind an `IceServerProvider` boundary.
+- Call media is self-operated P2P WebRTC with a TURN relay fallback; an exhausted TURN bandwidth budget fails closed with chat unaffected.
+- DTLS-SRTP encrypts every call end-to-end between the two authorized participants by construction; recording and egress remain disabled.
 - Device preview, explicit media activation, audio/listen-only fallback, and screen sharing follow DEC-062.
 - Ring, busy, missed, decline, reconnection, and one-call-per-user behavior follow DEC-061.
 - Calls persist across same-origin authenticated navigation and minimize without reconnecting.
@@ -117,10 +117,10 @@ Complete free standards-based Web Push and prove the cross-device experience und
 ## Release invariants
 
 1. No communication exists before Assignment.
-2. No socket room, HTTP command, attachment URL, export, push payload, or LiveKit token bypasses current server authorization.
+2. No socket room, HTTP command, attachment URL, export, push payload, or TURN credential bypasses current server authorization.
 3. Durable state commits before realtime publication.
 4. Temporary realtime/provider failure degrades honestly and never corrupts workflow state.
-5. Calls and Notifications remain free-provider-only during MVP.
+5. Notifications remain free-provider-only during MVP; call media is free by construction (direct peer-to-peer, no provider in the path) and the TURN relay fallback stays within its configured monthly budget rather than a per-user or per-call charge.
 6. Presence, receipts, call usage, and reports never become reputation, matching, Advisory Fit, or Owner Decision inputs.
 7. PostgreSQL remains authoritative for user-visible communication and Notification state; Redis contains only expiring coordination/fan-out data.
 8. Chat and the Notification Center support desktop and mobile web; screen sharing is desktop-web-only and every push/media capability is feature-detected.

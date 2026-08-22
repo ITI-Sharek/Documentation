@@ -4,7 +4,7 @@ status: accepted
 
 # Use HTTP for durable commands and one shared realtime event channel
 
-Share-k sends idempotent durable commands through authenticated HTTP APIs, commits resulting state to PostgreSQL, and then publishes committed outcomes through one authenticated Socket.IO `/realtime` connection per logged-in browser session. Only transient typing and presence signals bypass durable HTTP storage; conversation-room authorization is checked server-side, and LiveKit opens a separate connection solely for active call media.
+Share-k sends idempotent durable commands through authenticated HTTP APIs, commits resulting state to PostgreSQL, and then publishes committed outcomes through one authenticated Socket.IO `/realtime` connection per logged-in browser session. Only transient typing, presence, and call-signaling (SDP/ICE) signals bypass durable HTTP storage; conversation-room and per-signal authorization are checked server-side, and the two call participants' browsers open a separate direct (or TURN-relayed) connection solely for active call media — see ADR 0016.
 
 ## Considered options
 

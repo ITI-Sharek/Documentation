@@ -129,7 +129,7 @@
 
 ## Suspension
 
-1. Suspension immediately revokes the user's Share-k realtime connections and unexpired LiveKit access tokens and ends any active Assignment Call.
+1. Suspension immediately revokes the user's Share-k realtime connections and unexpired TURN credentials and ends any active Assignment Call.
 2. A suspended user cannot send Messages, download Chat Attachments, request exports, or start/join calls.
 3. Existing conversation history remains visible to the other participant under its ordinary retention policy; that participant sees only `Participant unavailable`, never private suspension details.
 4. Suspension does not automatically cancel the Assignment or penalize either participant. An active Assignment requires explicit owner/admin resolution.
@@ -154,43 +154,43 @@
 15. An active call persists across same-origin Share-k route changes while the user remains authenticated, including public-facing content routes viewed while signed in.
 16. The participant may minimize the call into a persistent compact bar with mute, camera, return, and hang-up controls.
 17. Signing out, losing authorization, closing the last Share-k tab, or leaving the Share-k origin ends the call after confirmation where the browser permits it.
-18. Route navigation never restarts the LiveKit connection or creates another Assignment Call history event.
+18. Route navigation never restarts the `RTCPeerConnection` or creates another Assignment Call history event.
 
 ## Call provider boundary and MVP cost constraint
 
-1. The MVP uses only LiveKit Cloud's free Build plan for production media and must not attach a paid plan or enable billable overages.
-2. As verified on 2026-08-08, the free allowance is a hard cap and includes 5,000 monthly WebRTC participant-minutes, 50 GB downstream transfer, and 100 concurrent participants. Current limits must be rechecked against official provider documentation before implementation or release.
-3. When a free allowance is exhausted, Share-k stops issuing new call-join tokens and presents calls as temporarily unavailable until the provider allowance resets; chat and Notifications continue normally.
-4. NestJS owns Assignment authorization, call lifecycle/history, and issuance of short-lived room tokens. LiveKit transports media only and owns no Assignment Conversation or Share-k business state.
-5. Signed LiveKit webhooks may confirm call lifecycle events. Recording and egress remain disabled.
-6. Provider-specific code stays behind a `CallProvider` boundary. Local development may run the open-source LiveKit server without changing the Share-k call contract.
-7. One Assignment Call lasts at most 60 minutes. Participants receive warnings at 50 and 58 minutes, and the call ends automatically at 60 minutes with quota-preservation copy.
-8. Admins may view aggregate monthly free-capacity usage and receive a warning at 80%. This data is not shown as a user plan, quota, performance signal, or reputation input.
-9. At 100% of the free allowance, new calls remain unavailable until reset while chat and Notifications continue. No per-user paid upgrade or call quota is introduced during MVP.
+1. The MVP self-operates call media transport: NestJS mints public STUN plus short-lived TURN relay credentials, and must not attach a paid always-relaying media provider or enable billable overages beyond the configured TURN bandwidth budget.
+2. `TURN_MONTHLY_BUDGET_BYTES` is a monthly relay-bandwidth budget, not a hard technical cap. Unlike a participant-minute allowance, whether a given call relays through TURN at all is unknown until ICE negotiation happens — most calls between ordinary networks connect directly (peer-to-peer) and cost nothing; only calls that cannot establish a direct path relay. The budget is therefore measured after the fact from the TURN provider's usage API, polled daily, and current provider pricing/allowances must be rechecked before implementation or release.
+3. When the TURN bandwidth budget is exhausted, Share-k stops issuing new call join credentials and presents calls as temporarily unavailable until the budget resets; chat and Notifications continue normally.
+4. NestJS owns Assignment authorization, call lifecycle/history, and issuance of short-lived ICE server credentials (STUN URLs plus ephemeral TURN username/credential). The TURN relay transports media only, when a call cannot connect peer-to-peer, and owns no Assignment Conversation or Share-k business state.
+5. Provider-specific code stays behind an `IceServerProvider` boundary. Local development runs a self-hosted `coturn` container without changing the Share-k call contract; production uses a managed TURN relay provider. Recording and egress remain disabled — there is no media server in the direct-connection path to record from, and the TURN relay (when used) forwards ciphertext it cannot decode.
+6. One Assignment Call lasts at most 60 minutes. Participants receive warnings at 50 and 58 minutes, and the call ends automatically at 60 minutes with quota-preservation copy.
+7. Admins may view aggregate monthly TURN relay bandwidth usage and receive a warning at 80% of budget. This data is not shown as a user plan, quota, performance signal, or reputation input.
+8. At 100% of the TURN bandwidth budget, new calls remain unavailable until the budget resets while chat and Notifications continue. No per-user paid upgrade or call quota is introduced during MVP.
 
-Official references checked 2026-08-08:
+Official references:
 
-- <https://livekit.com/pricing>
-- <https://docs.livekit.io/deploy/admin/quotas-and-limits/>
-- <https://docs.livekit.io/transport/self-hosting/>
+- <https://www.rfc-editor.org/rfc/rfc7635> — TURN REST API / `use-auth-secret` ephemeral credentials
+- <https://www.rfc-editor.org/rfc/rfc8656> — TURN
+- <https://developers.cloudflare.com/realtime/turn/> — production TURN provider pricing/allowances
+- <https://github.com/coturn/coturn> — self-hosted TURN server used in local development
 
 ## Share-k realtime boundary
 
 1. Each logged-in browser session uses one authenticated Socket.IO `/realtime` connection for Notifications, committed Message events, unread updates, presence, typing, and Assignment Call invitations.
 2. Durable commands—including Message send/edit/retract, read progress, and call start/answer/decline—use idempotent HTTP APIs and commit to PostgreSQL before related realtime events are emitted.
-3. Only transient signals such as typing and presence may be sent as non-durable socket commands.
-4. The server authorizes every Assignment Conversation room join from current Assignment state; successful socket authentication alone grants no conversation access.
-5. LiveKit establishes a separate provider media connection only during an active Assignment Call.
+3. Only transient signals such as typing, presence, and call media signaling (SDP offer/answer and ICE candidates) may be sent as non-durable socket commands.
+4. The server authorizes every Assignment Conversation room join from current Assignment state; successful socket authentication alone grants no conversation access. Every call media signal is independently re-authorized against current call state on delivery — socket authentication alone grants no call-signaling access either.
+5. The two participants' browsers establish a separate direct (or TURN-relayed) `RTCPeerConnection` media path only during an active Assignment Call; only its setup signals travel over `/realtime`, never media itself.
 
 ## Encryption boundary
 
-1. Every Assignment Call uses LiveKit end-to-end encryption with a fresh per-call key distributed only to the two authorized participants. LiveKit never receives the media-encryption key.
+1. Every Assignment Call uses WebRTC's mandatory DTLS-SRTP end-to-end encryption, negotiated directly between the two authorized participants' browsers. There is no per-call key to distribute because there is no server or SFU in the media path to distribute one from; a TURN relay, when a call uses one, forwards ciphertext it cannot decrypt and never receives the media-encryption key.
 2. Chat is not end-to-end encrypted. Messages and Chat Attachments use TLS in transit, encryption at rest, current Assignment authorization on every operation, and audited restricted access.
 3. Server-readable chat is required for authorized search, malware scanning, Message revision history, retention cleanup, and targeted Communication Report evidence.
 4. Browser notifications remain content-free, and product copy must never describe chat as end-to-end encrypted.
-5. Recording and egress remain disabled and Share-k stores no call media or transcript.
+5. Recording and egress remain disabled and Share-k stores no call media or transcript; DTLS-SRTP is mandatory in the WebRTC specification and cannot be disabled by either participant.
 
-Official reference checked 2026-08-08: <https://docs.livekit.io/transport/encryption/>
+Official references: <https://www.rfc-editor.org/rfc/rfc5764> (DTLS-SRTP), <https://www.rfc-editor.org/rfc/rfc8827> (WebRTC security architecture), <https://www.rfc-editor.org/rfc/rfc8656> (TURN), <https://www.rfc-editor.org/rfc/rfc7635> (TURN REST credentials)
 
 ## References
 

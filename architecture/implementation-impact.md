@@ -108,7 +108,7 @@ Decision log (both batches), source-of-truth (Figma placeholder per DEC-027), co
 
 - **Entities**: Assignment Conversation, Message/revision/reaction/participant positions, Chat Attachment/scan state, Assignment Call/event, semantic Notification/preferences/Browser Push Subscription, Communication Report evidence, and participant export.
 - **Modules**: extend `notifications`, `applications`/Assignment creation, `reports-disputes`, and storage/scanning; add repository-local communication and realtime seams without restoring broad project chat, discussion, kanban, or PM workspace scope.
-- **Infrastructure**: PostgreSQL authoritative; one authenticated Socket.IO `/realtime`; Redis TTL coordination/fan-out only; free LiveKit behind `CallProvider`; standards-based free Web Push.
+- **Infrastructure**: PostgreSQL authoritative; one authenticated Socket.IO `/realtime`; Redis TTL coordination/fan-out only; self-operated P2P WebRTC with a budgeted TURN relay fallback behind `IceServerProvider` (ADR 0016, supersedes ADR 0009's LiveKit boundary); standards-based free Web Push.
 - **API and events**: `architecture/contracts/realtime-communication-contract.md` is the approved shared outline. Exact schemas, migrations, DTOs, indexes, provider SDK calls, outbox/publication mechanics, and scanner transfer flow require code-repository specifications.
 - **Frontend**: global authenticated Message drawer, `/messages`, durable Notification Center/preferences, device-preview/in-call/minimized-call experience, feature detection, and safe degraded states.
 - **Jobs**: notification retention cleanup, conversation 30-day warning/12-month purge, export expiry, attachment scanning retries, call timeout/reconnect cleanup, and invalid push-subscription cleanup.

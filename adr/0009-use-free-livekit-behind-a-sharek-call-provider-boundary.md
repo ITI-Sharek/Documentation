@@ -1,8 +1,14 @@
 ---
-status: accepted
+status: superseded
+superseded-by: 0016
 ---
 
 # Use free LiveKit behind a Share-k call-provider boundary
+
+> **Superseded by [ADR 0016](0016-use-native-p2p-webrtc-for-assignment-calls.md).**
+> Sprint 9 Slice 4 replaced LiveKit with self-operated P2P WebRTC signaling and a
+> TURN relay fallback before any call code shipped — this document is kept for
+> history and is no longer the accepted design. Do not implement against it.
 
 The MVP uses LiveKit Cloud's free Build plan for production audio, video, and screen transport, while NestJS remains authoritative for Assignment authorization, short-lived room access, call lifecycle, and history. Provider-specific behavior stays behind a `CallProvider` boundary, recording/egress is disabled, local development may use the open-source LiveKit server, and exhausted free allowances make new calls temporarily unavailable without affecting chat or Notifications.
 

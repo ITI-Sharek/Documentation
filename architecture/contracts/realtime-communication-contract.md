@@ -8,7 +8,7 @@
 2. PostgreSQL commits before `/realtime` publishes a resulting event.
 3. Realtime events may repeat or arrive after reconnect; clients deduplicate by `eventId` and reconcile gaps through HTTP.
 4. Every Assignment Conversation, Message, attachment, export, report, call, Notification, and deep link is authorized for the current actor on every operation.
-5. Redis coordinates rooms and transient state only. LiveKit carries active call media only.
+5. Redis coordinates rooms and transient state only. Call media travels directly between the two participants' browsers over DTLS-SRTP, falling back to a TURN relay (ciphertext only) when a direct path cannot be established; Redis and `/realtime` carry only the SDP/ICE signals that set that connection up, never media itself.
 6. Error `code` values are stable contracts; human `message` text is localized presentation and must not drive client behavior.
 
 ## Shared pagination
@@ -128,10 +128,22 @@ POST /assignment-calls/:callId/end
 POST /assignment-calls/:callId/reconnect
 GET  /assignment-calls/:callId/join-credentials
 GET  /admin/communication-capacity
-POST /integrations/livekit/webhook
 ```
 
-Only a writable Assignment Conversation may start a call. Start/answer/reconnect return short-lived participant-scoped join material only after current authorization, busy state, free-capacity, suspension, quiet-hours, and call-disable checks. Signed webhook input is untrusted until signature and replay validation succeed.
+Only a writable Assignment Conversation may start a call. Start/answer/reconnect return short-lived participant-scoped join credentials (public STUN URLs plus ephemeral TURN username/credential, RFC 7635) only after current authorization, busy state, TURN-budget, suspension, quiet-hours, and call-disable checks. There is no provider webhook: NestJS is the sole authority for call lifecycle state, so nothing external is trusted to confirm it.
+
+Join-credentials response:
+
+```json
+{
+  "iceServers": [
+    { "urls": ["stun:stun.example.com:19302"] },
+    { "urls": ["turn:turn.example.com:3478?transport=udp"], "username": "...", "credential": "..." }
+  ],
+  "expiresAt": "ISO-8601",
+  "maxDurationSeconds": 3600
+}
+```
 
 Call outcomes:
 
@@ -187,9 +199,23 @@ Transient event families:
 ```text
 conversation.typing.changed
 participant.presence.changed
+assignment_call.signal
 ```
 
 Transient events have no recovery guarantee, may be dropped, and must expire client-side. An `aggregateVersion` gap in a durable family triggers an HTTP reconciliation fetch rather than speculative client state.
+
+`assignment_call.signal` carries an SDP offer/answer or ICE candidate between the two call participants (client → server with an ack callback; server → the peer). It is the one transient family with per-delivery server-side authorization beyond socket auth — see the Assignment Call HTTP surface section above and the repository-local `assignment-call-authorization.service.ts` for the full check order (shape/size limits, live call state, sender suspension, offer/answer state-gating, per-socket rate limiting). `fromUserId` is always the authenticated socket's user, never read from the payload:
+
+```json
+{
+  "callId": "uuid",
+  "callSessionId": "uuid",
+  "kind": "offer",
+  "sdp": "...",
+  "candidate": null,
+  "signalSeq": 1
+}
+```
 
 ## Stable error-code outline
 
@@ -210,15 +236,31 @@ CHAT_ATTACHMENT_CONTENT_MISMATCH
 CHAT_ATTACHMENT_SCAN_PENDING
 CHAT_ATTACHMENT_BLOCKED
 CHAT_ATTACHMENT_SCAN_UNAVAILABLE
+CHAT_ATTACHMENTS_DISABLED
+CHAT_ATTACHMENT_FILE_REQUIRED
+CHAT_ATTACHMENT_UPLOAD_NOT_FOUND
+CHAT_ATTACHMENT_IDEMPOTENCY_CONFLICT
+CHAT_ATTACHMENT_UPLOAD_RATE_LIMITED
+CHAT_ATTACHMENT_DUPLICATE_UPLOAD_ID
 ASSIGNMENT_CALL_DISABLED
 ASSIGNMENT_CALL_QUIET_HOURS
 ASSIGNMENT_CALL_PARTICIPANT_BUSY
 ASSIGNMENT_CALL_RING_EXPIRED
 ASSIGNMENT_CALL_FREE_CAPACITY_EXHAUSTED
 ASSIGNMENT_CALL_PROVIDER_UNAVAILABLE
+ASSIGNMENT_CALL_NOT_FOUND
+ASSIGNMENT_CALL_INVALID_STATE
+ASSIGNMENT_CALL_SIGNAL_REJECTED
+ASSIGNMENT_CALL_SIGNAL_TOO_LARGE
+ASSIGNMENT_CALL_SIGNAL_RATE_LIMITED
+ASSIGNMENT_CALL_MAX_DURATION_REACHED
 BROWSER_PUSH_SUBSCRIPTION_INVALID
 NOTIFICATION_TEMPLATE_UNAVAILABLE
 ```
+
+`CHAT_ATTACHMENTS_DISABLED` through `CHAT_ATTACHMENT_DUPLICATE_UPLOAD_ID` were added during Slice 3 implementation: the feature-flag gate, an unresolvable/foreign/expired/already-bound upload id at bind time, a replayed upload idempotency key with different content, the upload rate limit, and a duplicate upload id within one message's `attachmentUploadIds`. None narrow or replace an already-approved code.
+
+`ASSIGNMENT_CALL_FREE_CAPACITY_EXHAUSTED` is repointed by Slice 4: it now means the TURN relay bandwidth budget is exhausted (see ADR 0016), not a LiveKit participant-minute cap — the code itself is unchanged, only what it measures. `ASSIGNMENT_CALL_NOT_FOUND` through `ASSIGNMENT_CALL_MAX_DURATION_REACHED` were added during Slice 4 implementation: an unresolvable/foreign call id, a command issued against a call no longer in the state it requires (e.g. answering a call that already ended), a signaling-authorization rejection (state-gate or suspended sender), an oversize SDP/candidate payload, the per-socket-per-call signal rate limit, and the 60-minute hard duration cap. None narrow or replace an already-approved code.
 
 Not-found and forbidden responses must follow the repository's non-leaking contextual-authorization convention.
 
